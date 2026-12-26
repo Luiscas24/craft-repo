@@ -11,7 +11,7 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 | Plataforma / Gestor | Estado | Hardware de referencia probado | Notas técnicas |
 | :--- | :--- | :--- | :--- |
 | **Android (F-Droid)** | **Probado y operativo** | **Lenovo Tab M10 Plus** (MediaTek Helio P22 / PowerVR GE8320) | Índice firmado (`index-v1` + `index-v2`), descarga directa `HTTP 200` y cambio automático a **Glow (OpenGL ES)**. |
-| **Linux (APT / `.deb`)** | **En pruebas** | **MacBook Pro A1278 (Mid 2012)** — Linux Mint (Intel HD Graphics 4000) | Paquete `.deb` firmado con GPG y autodetección de GPU (**Wgpu / Glow**). |
+| **Linux (APT / `.deb`)** | **Probado y operativo (`x86_64`)** | **MacBook Pro A1278 (Mid 2012)** — Linux Mint (Intel HD Graphics 4000) | Paquete instalador firmado con GPG, verificación `SHA256`, `.desktop` e íconos (`32–512px`) y aceleración por GPU vía **Wgpu (OpenGL)** con respaldo **Glow** (`arm64` publicado, pendiente de prueba). |
 | **macOS (MacPorts)** | **En pruebas** | **MacBook Pro A1278 (Mid 2012)** — macOS Ventura (OCLP) | Compilación cruzada con Zig (`x86_64` y `arm64`), `PortIndex` firmado con GPG y soporte **Glow**. |
 | **Linux (DNF / `.rpm`)** | **Publicado (sin prueba física)** | Pendiente de validación en Fedora / RHEL / openSUSE | Metadatos `repomd.xml.asc` firmados con GPG. |
 
@@ -44,7 +44,7 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 <img src="https://luiscas24.github.io/craft-repo/fdroid/repo/index.png" width="30%" alt="QR de CraftRepo">
 4. Sincroniza el catálogo, busca <strong>NoteCraft</strong> y pulsa <strong>Instalar</strong>.
 
-### 2. Debian / Ubuntu / Linux Mint (APT) — *En pruebas*
+### 2. Debian / Ubuntu / Linux Mint (APT) — *Probado en `x86_64, a la espera de pruebas en ARM`*
 
 Importa la llave pública GPG del repositorio, añade la fuente APT e instala NoteCraft:
 
@@ -88,8 +88,9 @@ sudo dnf install notecraft
 ## Arquitectura del repositorio
 
 * **GitHub Pages (`gh-pages`)**: Aloja los metadatos firmados (`InRelease`, `repomd.xml.asc`, `PortIndex.asc`, `index-v1.jar`, `index-v2.json`) y el índice navegable estilo Debian FTP.
-* **GitHub Releases**: Aloja los paquetes binarios de escritorio (`.deb`, `.rpm`, `.tar.gz`).
+* **GitHub Releases**: Aloja los paquetes binarios de escritorio (`.deb` completos por arquitectura, `.rpm`, `.tar.gz`). En APT, el repositorio sirve un paquete instalador ligero (`_all.deb`) firmado con GPG que descarga el binario correspondiente, verifica su suma `SHA256` y gestiona respaldos y limpieza automática.
 * **GitLab Package Registry**: Sirve los paquetes `.apk` mediante descarga directa `HTTP/2 200 OK` sin redirecciones `302` para total compatibilidad con el cliente F-Droid.
+
 
 ---
 
