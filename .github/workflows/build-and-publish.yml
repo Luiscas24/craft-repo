@@ -110,7 +110,7 @@ jobs:
               'Categories=Office;Utility;' \
               'StartupWMClass=notecraft' \
               > "$DEB_TMP/usr/share/applications/notecraft.desktop"
-            find "$DEB_TMP" -mindepth 1 -maxdepth 1 ! -name DEBIAN -exec find {} -type d -exec chmod 755 {} + \;
+            find "$DEB_TMP" -path "$DEB_TMP/DEBIAN" -prune -o -type d -exec chmod 755 {} +
             chmod 755 "$DEB_TMP" "$DEB_TMP/DEBIAN"
             chmod 644 "$DEB_TMP/usr/share/applications/notecraft.desktop"
             [ -f "$DEB_TMP/usr/share/icons/hicolor/256x256/apps/notecraft.png" ] && chmod 644 "$DEB_TMP/usr/share/icons/hicolor/256x256/apps/notecraft.png"
