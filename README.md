@@ -60,7 +60,6 @@ sudo apt install notecraft
 ```bash
 REPO_HOST="luiscas24.github.io"
 REPO_PATH="craft-repo"
-
 sudo printf '%s\n' \
   '[craft-repo]' \
   'name=CraftRepo' \
@@ -70,7 +69,6 @@ sudo printf '%s\n' \
   'repo_gpgcheck=1' \
   "gpgkey=https://${REPO_HOST}/${REPO_PATH}/apt/KEY.gpg" \
   | sudo tee /etc/yum.repos.d/craft-repo.repo > /dev/null
-
 sudo dnf install -y notecraft
 ```
 
