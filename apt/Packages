@@ -5,9 +5,9 @@ Maintainer: Luiscas24 <Luiscas24@https://github.com>
 Depends: curl, ca-certificates, libc6 (>= 2.39)
 Filename: pool/main/notecraft_0.0.44_all.deb
 Size: 2168
-MD5sum: 954c6b05aef6bcef0225eac91c25dba2
-SHA1: 7ab8b99526fba76825e07c2131384dbedaf2ad95
-SHA256: 1ec902fa08010a95748f1af522727065ac2b842f366431c3348968118d808851
+MD5sum: 006640abea31a0831ac8859514ee917c
+SHA1: 07960d56d426a52ad76a38a5036de66200a0b2e4
+SHA256: 2afd1159a1d298ccb89d231cf579219f3a97cb012838ada110b2850a2ae7c5eb
 Description: NoteCraft installer
  Downloads and configures NoteCraft from GitHub Releases.
 
