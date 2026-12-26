@@ -94,6 +94,7 @@ jobs:
           if ! dpkg-deb -c "$DEB_FILE" | grep -q '\.desktop$'; then
             echo "Injecting .desktop and icon into $DEB_FILE..."
             DEB_TMP="$(mktemp -d)"
+            chmod 755 "$DEB_TMP"
             dpkg-deb -R "$DEB_FILE" "$DEB_TMP"
             mkdir -p "$DEB_TMP/usr/share/applications" "$DEB_TMP/usr/share/icons/hicolor/256x256/apps"
             ICON_SRC=$(find packaging assets -type f \( -name "*notecraft*.png" -o -name "icon*.png" \) | head -n1)
@@ -109,6 +110,10 @@ jobs:
               'Categories=Office;Utility;' \
               'StartupWMClass=notecraft' \
               > "$DEB_TMP/usr/share/applications/notecraft.desktop"
+            find "$DEB_TMP" -mindepth 1 -maxdepth 1 ! -name DEBIAN -exec find {} -type d -exec chmod 755 {} + \;
+            chmod 755 "$DEB_TMP" "$DEB_TMP/DEBIAN"
+            chmod 644 "$DEB_TMP/usr/share/applications/notecraft.desktop"
+            [ -f "$DEB_TMP/usr/share/icons/hicolor/256x256/apps/notecraft.png" ] && chmod 644 "$DEB_TMP/usr/share/icons/hicolor/256x256/apps/notecraft.png"
             dpkg-deb --build --root-owner-group "$DEB_TMP" "$DEB_FILE"
             rm -rf "$DEB_TMP"
           fi
@@ -378,7 +383,10 @@ jobs:
               fi
               exit 1
               fi
+              mkdir -p "$TMP/root"
+              chmod 755 "$TMP" "$TMP/root"
               dpkg-deb -x "$TMP/notecraft.deb" "$TMP/root"
+              find "$TMP/root" -type d -exec chmod 755 {} +
               if [ -f "$OLD_LIST" ]; then
               echo "Removing previous installed files..."
               while IFS= read -r f; do
@@ -389,7 +397,7 @@ jobs:
               done < "$OLD_LIST"
               fi
               echo "Installing NoteCraft files..."
-              cp -a "$TMP/root/." /
+              tar -C "$TMP/root" -cf - . | tar -C / --no-overwrite-dir -xf -
               mkdir -p "$STATE_DIR"
               dpkg-deb -c "$TMP/notecraft.deb" | awk '{print $NF}' | sed 's|^\./||' | grep -v '/$' > "$OLD_LIST"
               rm -rf "$BACKUP_DIR"
