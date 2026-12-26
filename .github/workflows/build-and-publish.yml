@@ -120,7 +120,29 @@ jobs:
             dpkg-deb --build --root-owner-group "$DEB_TMP" "$DEB_FILE"
             rm -rf "$DEB_TMP"
           fi
-          fpm -s deb -t rpm -p ../out/notecraft-${{ env.VERSION }}-1.${{ matrix.arch }}.rpm "$DEB_FILE"
+                    GH_HOST="github.com"
+          UPSTREAM_REPO="AlienTechSoftware/notecraft"
+
+          RPM_ARCH="${{ matrix.arch }}"
+          [ "$RPM_ARCH" = "amd64" ] && RPM_ARCH="x86_64"
+          [ "$RPM_ARCH" = "arm64" ] && RPM_ARCH="aarch64"
+
+          RPM_ROOT="$(mktemp -d)"
+          dpkg-deb -x "$DEB_FILE" "$RPM_ROOT"
+          fpm -s dir -t rpm \
+            -n notecraft \
+            -v "${{ env.VERSION }}" \
+            --iteration 1 \
+            -a "$RPM_ARCH" \
+            --maintainer "Luiscas24 <Luiscas24@${GH_HOST}>" \
+            --description "Clean-room OneNote alternative built in Rust" \
+            --url "https://${GH_HOST}/${UPSTREAM_REPO}" \
+            --license "MIT OR Apache-2.0" \
+            --rpm-autoreq \
+            -C "$RPM_ROOT" \
+            -p "../out/notecraft-${{ env.VERSION }}-1.${RPM_ARCH}.rpm" \
+            .
+          rm -rf "$RPM_ROOT"
       - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
