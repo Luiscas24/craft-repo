@@ -58,23 +58,27 @@ sudo apt install notecraft
 ### 3. Fedora / RHEL / openSUSE (DNF / YUM) — *En pruebas*
 
 ```bash
-sudo tee /etc/yum.repos.d/craft-repo.repo << 'EOF'
-[craft-repo]
-name=CraftRepo
-baseurl=https://github.io
-enabled=1
-gpgcheck=1
-repo_gpgcheck=1
-gpgkey=https://github.io
-EOF
-sudo dnf install notecraft
+REPO_HOST="luiscas24.github.io"
+REPO_PATH="craft-repo"
+
+sudo printf '%s\n' \
+  '[craft-repo]' \
+  'name=CraftRepo' \
+  "baseurl=https://${REPO_HOST}/${REPO_PATH}/rpm" \
+  'enabled=1' \
+  'gpgcheck=1' \
+  'repo_gpgcheck=1' \
+  "gpgkey=https://${REPO_HOST}/${REPO_PATH}/apt/KEY.gpg" \
+  | sudo tee /etc/yum.repos.d/craft-repo.repo > /dev/null
+
+sudo dnf install -y notecraft
 ```
 
 ### 4. macOS (MacPorts) — *En pruebas*
 
 1. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (antes de la línea `rsync://...` por defecto):
    ```text
-   https://github.io
+   https://luiscas24.github.io/craft-repo/macports
    ```
 2. Actualiza el índice e instala NoteCraft:
    ```bash
