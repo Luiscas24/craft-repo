@@ -474,11 +474,14 @@ jobs:
         run: |
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+                    rm -rf rpm/repodata
           mkdir -p apt/pool/main rpm fdroid/repo macports/editors/notecraft staging upload_bin
           find artifacts -name "*.deb" -exec cp {} upload_bin/ \;
           find artifacts -name "*.rpm" -exec cp {} rpm/ \;
           find artifacts -name "*.apk" -exec cp {} fdroid/repo/ \;
           find artifacts -name "*.tar.gz" -exec cp {} staging/ \;
+          # 1. Firmar RPMs ANTES de copiarlos a upload_bin para que coincida el SHA256 con createrepo_c
+          rpm --define "_gpg_name $KEY_ID" --define "_gpg_sign_cmd_extra_args --batch --yes" --addsign rpm/*.rpm
           cp rpm/*.rpm upload_bin/
           cp fdroid/repo/*.apk upload_bin/
           cp staging/*.tar.gz upload_bin/
@@ -487,9 +490,7 @@ jobs:
           VERSION=$(echo "$TAR_X64" | sed -E 's/notecraft-([0-9.]+)-macos-.*/\1/')
           TAG="notecraft-v${VERSION}"
           REL_BASE="${GH_SERVER}/${GH_REPO}/releases/download/${TAG}"
-          # 1. Firmar RPMs antes de subirlos a GitHub Releases
-          rpm --define "_gpg_name $KEY_ID" --define "_gpg_sign_cmd_extra_args --batch --yes" --addsign rpm/*.rpm
-          # 2. Subir todos los binarios pesados al GitHub Release
+          # 2. Subir todos los binarios pesados (incluyendo los RPM ya firmados) al GitHub Release
           gh release create "$TAG" upload_bin/* --title "NoteCraft v${VERSION}" --notes "Automated multi-architecture build with Wgpu/Glow auto-detection." || \
           gh release upload "$TAG" upload_bin/* --clobber
           # 3. Build lightweight APT installer package (cartucho)
