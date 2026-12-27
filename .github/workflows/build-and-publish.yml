@@ -651,9 +651,11 @@ jobs:
           '
             modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
           fi
-          if [ -f rpm/appstream-out/icons/craft-repo-icons.tar.gz ]; then
-            modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/icons/craft-repo-icons.tar.gz rpm/repodata/
+          if [ -d rpm/appstream-out/icons ] && [ -n "$(ls -A rpm/appstream-out/icons)" ]; then
+            tar -czf rpm/appstream-out/craft-repo-icons.tar.gz -C rpm/appstream-out/icons .
+            modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/craft-repo-icons.tar.gz rpm/repodata/
           fi
+
           rm -rf rpm/appstream-out rpm/compose-root
 
           # Firmar repomd.xml AL FINAL (después de modifyrepo_c)
