@@ -642,7 +642,7 @@ jobs:
           
           if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
             python3 -c '
-          import gzip, re
+          import gzip
           with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "rt", encoding="utf-8") as f:
               xml = f.read()
           if "<pkgname>" not in xml:
@@ -650,24 +650,16 @@ jobs:
                   "<id>io.github.AlienTechSoftware.notecraft</id>",
                   "<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>"
               )
-          xml = re.sub(r"\s*<icon [^>]*>[^<]*</icon>", "", xml)
-          remote_icons = (
-              "    <icon type=\"remote\" width=\"128\" height=\"128\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-128.png</icon>\n"
-              "    <icon type=\"remote\" width=\"256\" height=\"256\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-256.png</icon>\n"
-              "    <icon type=\"remote\" width=\"512\" height=\"512\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png</icon>\n"
-              "  </component>"
-          )
-          xml = xml.replace("</component>", remote_icons)
           with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "wt", encoding="utf-8") as f:
               f.write(xml)
           '
             modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
           fi
+
           if [ -d rpm/appstream-out/icons ] && [ -n "$(ls -A rpm/appstream-out/icons)" ]; then
             tar -czf rpm/appstream-out/craft-repo-icons.tar.gz -C rpm/appstream-out/icons .
             modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/craft-repo-icons.tar.gz rpm/repodata/
           fi
-
           rm -rf rpm/appstream-out rpm/compose-root
 
           # Firmar repomd.xml AL FINAL (después de modifyrepo_c)
