@@ -2,7 +2,7 @@
   "METADATA_VERSION": 20002,
   "allow_disabled_algorithms": false,
   "notecraft-android-arm64.apk": {
-    "hash": "6d020d9ccb0984d78bf85ccb99eed373e47fbf1bc13e5fd1b42255790b5af5a8",
+    "hash": "f735da7370f5c3b2586ba389595a491f632a3acf22dee750c88adfff941d995b",
     "hashType": "sha256",
     "uses-permission": [
       [
@@ -24,14 +24,14 @@
       "640": "res/mipmap-xxxhdpi-v4/ic_launcher.png"
     },
     "icons": {
-      "640": "com.alientechsoftware.notecraft.44.png",
-      "0": "com.alientechsoftware.notecraft.44.png"
+      "640": "com.alientechsoftware.notecraft.45.png",
+      "0": "com.alientechsoftware.notecraft.45.png"
     },
     "antiFeatures": {},
     "packageName": "com.alientechsoftware.notecraft",
-    "versionCode": 44,
+    "versionCode": 45,
     "name": "NoteCraft",
-    "versionName": "0.0.44",
+    "versionName": "0.0.45",
     "minSdkVersion": 26,
     "targetSdkVersion": 35,
     "nativecode": [
@@ -41,7 +41,7 @@
     "signer": "339b30e70ea8ec8e274234bc5d47f8d34782c017c30b56121414e0317e25e12f",
     "size": 138729844,
     "apkName": "notecraft-android-arm64.apk",
-    "icon": "com.alientechsoftware.notecraft.44.png",
+    "icon": "com.alientechsoftware.notecraft.45.png",
     "added": 1798245306.0
   }
 }
