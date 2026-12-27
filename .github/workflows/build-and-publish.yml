@@ -101,6 +101,7 @@ jobs:
               if [ -f "assets/brand/notecraft-${sz}.png" ]; then
                 mkdir -p "$DEB_TMP/usr/share/icons/hicolor/${sz}x${sz}/apps"
                 cp "assets/brand/notecraft-${sz}.png" "$DEB_TMP/usr/share/icons/hicolor/${sz}x${sz}/apps/notecraft.png"
+                cp "assets/brand/notecraft-${sz}.png" "$DEB_TMP/usr/share/icons/hicolor/${sz}x${sz}/apps/io.github.AlienTechSoftware.notecraft.png"
               fi
             done
             printf '%s\n' \
