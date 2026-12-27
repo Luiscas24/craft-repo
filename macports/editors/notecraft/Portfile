@@ -18,14 +18,14 @@ master_sites        https://github.com/Luiscas24/craft-repo/releases/download/no
 
 if {${configure.build_arch} eq "arm64"} {
     distname        notecraft-${version}-macos-aarch64
-    checksums       rmd160  5c3676f626fe1e7d4e7b299403a766724b81a339 \
-          sha256  9ce5f2cfaf9e18dfaa844c24b708d4317236af7459629d2a241286c3dfe666a0 \
-          size    59281794
+    checksums       rmd160  07fc21103609b9ad941872c232579a96c590cbec \
+          sha256  a28826b929091fe0bfc757f87e58d0546c25f321681c4d9c6aa7f9bd7cdd9ca4 \
+          size    59281814
 } else {
     distname        notecraft-${version}-macos-x86_64
-    checksums       rmd160  7f1a41d783e341e7e674f3a743a607b9c88cabe0 \
-          sha256  edad28d233461e31b39c495417a613ca722f357196f994fb2c094c2c1be1c67d \
-          size    60672245
+    checksums       rmd160  78a8141a4059eb82c5bd8d50fca244fee7f0beb4 \
+          sha256  d9d7249cf930db1e5baa5a11f69f39725ba6291f4610c600d4afea62bad7343d \
+          size    60672314
 }
 
 extract.mkdir       yes
