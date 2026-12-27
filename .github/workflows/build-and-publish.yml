@@ -134,6 +134,9 @@ jobs:
               '    <p xml:lang="pt">Aplicativo de cadernos e anotações local desenvolvido em Rust. Armazena cadernos, seções e páginas como pastas simples em HTML ou Markdown para sincronizar com qualquer ferramenta.</p>' \
               '  </description>' \
               '  <launchable type="desktop-id">notecraft.desktop</launchable>' \
+              '  <icon type="remote" width="128" height="128">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-128.png</icon>' \
+              '  <icon type="remote" width="256" height="256">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-256.png</icon>' \
+              '  <icon type="remote" width="512" height="512">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png</icon>' \
               '  <url type="homepage">https://notecraft.cloud/</url>' \
               '  <url type="vcs-browser">https://github.com/AlienTechSoftware/notecraft/</url>' \
               '  <screenshots>' \
