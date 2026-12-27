@@ -799,6 +799,10 @@ jobs:
           gpg --batch --yes --detach-sign --armor PortIndex
           cd ..
 
+          # Empaquetar y firmar el árbol de MacPorts para sincronización HTTP/HTTPS
+          tar -czf macports/ports.tar.gz -C macports editors PortIndex PortIndex.asc
+          gpg --batch --yes --detach-sign --armor macports/ports.tar.gz
+
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
           import os, datetime, html
@@ -834,7 +838,7 @@ jobs:
                   full = os.path.join(root, f)
                   st = os.stat(full)
                   dt = datetime.datetime.fromtimestamp(st.st_mtime, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
-                  is_external_bin = f.endswith(bin_exts) and not f.endswith("_all.deb")
+                  is_external_bin = f.endswith(bin_exts) and not f.endswith("_all.deb") and f != "ports.tar.gz"
                   href = f"{rel_base}/{html.escape(f)}" if is_external_bin else html.escape(f)
                   rows.append(f"<tr><td><a href=\"{href}\">{html.escape(f)}</a></td><td>{dt}</td><td>{fmt_size(st.st_size)}</td></tr>")
 
@@ -860,7 +864,7 @@ jobs:
                   out.write(page)
           '
 
-          find . -type f \( -name "*.rpm" -o -name "*.apk" -o -name "*.tar.gz" \) -delete
+          find . -type f \( -name "*.rpm" -o -name "*.apk" -o \( -name "*.tar.gz" ! -name "ports.tar.gz" \) \) -delete
           rm -rf artifacts staging upload_bin
 
       - name: Deploy repositories to GitHub Pages

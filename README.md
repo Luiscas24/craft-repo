@@ -74,16 +74,30 @@ sudo dnf install -y notecraft
 
 ### 4. macOS (MacPorts) — *En pruebas*
 
-1. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (antes de la línea `rsync://...` por defecto):
-   ```text
-   https://luiscas24.github.io/craft-repo/macports
-   ```
-2. Actualiza el índice e instala NoteCraft:
-   ```bash
-   sudo port sync
-   sudo port install notecraft
-   ```
-   *(Nota: En Macs antiguos con OpenCore Legacy Patcher o GPUs sin soporte completo de Metal, puedes forzar OpenGL ejecutando `NOTECRAFT_RENDERER=glow notecraft`).*
+1. Importa y registra la clave GPG pública del repositorio en MacPorts:
+
+```bash
+sudo mkdir -p /opt/local/share/macports/keys/craft-repo
+sudo curl -fsSL https://luiscas24.github.io/craft-repo/apt/KEY.gpg -o /opt/local/share/macports/keys/craft-repo/craft-repo.pub
+grep -qxF '/opt/local/share/macports/keys/craft-repo/craft-repo.pub' /opt/local/etc/macports/pubkeys.conf || echo '/opt/local/share/macports/keys/craft-repo/craft-repo.pub' | sudo tee -a /opt/local/etc/macports/pubkeys.conf > /dev/null
+```
+
+2. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
+
+```bash
+grep -qxF 'https://luiscas24.github.io/craft-repo/macports/ports.tar.gz' /opt/local/etc/macports/sources.conf || sudo sed -i '' '/\[default\]/i\
+https://luiscas24.github.io/craft-repo/macports/ports.tar.gz\
+' /opt/local/etc/macports/sources.conf
+```
+
+3. Actualiza el índice e instala NoteCraft:
+
+```bash
+sudo port sync
+sudo port install notecraft
+```
+
+*(Nota: En Macs antiguos con OpenCore Legacy Patcher o GPUs sin soporte completo de Metal, NoteCraft activa OpenGL automáticamente, pero también puedes forzarlo ejecutando `NOTECRAFT_RENDERER=glow notecraft`).*
 
 ---
 
