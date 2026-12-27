@@ -2,7 +2,7 @@
   "METADATA_VERSION": 20002,
   "allow_disabled_algorithms": false,
   "notecraft-android-arm64.apk": {
-    "hash": "22e072af67501daeb9300c2f8078e654eafbf60ff9dc3e3a1611799f9c88c0fa",
+    "hash": "33d8637d17b4d00f21ca616649fa2debd6095e902ed9f948394eebe6e020288d",
     "hashType": "sha256",
     "uses-permission": [
       [
