@@ -114,6 +114,26 @@ jobs:
               'Categories=Office;Utility;' \
               'StartupWMClass=notecraft' \
               > "$DEB_TMP/usr/share/applications/notecraft.desktop"
+            mkdir -p "$DEB_TMP/usr/share/metainfo"
+            printf '%s\n' \
+              '<?xml version="1.0" encoding="UTF-8"?>' \
+              '<component type="desktop-application">' \
+              '  <id>io.github.AlienTechSoftware.notecraft</id>' \
+              '  <metadata_license>CC0-1.0</metadata_license>' \
+              '  <project_license>MIT OR Apache-2.0</project_license>' \
+              '  <name>NoteCraft</name>' \
+              '  <summary>Clean-room OneNote alternative built in Rust</summary>' \
+              '  <description>' \
+              '    <p>Offline-first notebook and note-taking application built in Rust.</p>' \
+              '  </description>' \
+              '  <launchable type="desktop-id">notecraft.desktop</launchable>' \
+              '  <url type="homepage">https://notecraft.cloud/</url>' \
+              '  <url type="vcs-browser">https://github.com/AlienTechSoftware/notecraft/</url>' \
+              '  <provides>' \
+              '    <binary>notecraft</binary>' \
+              '  </provides>' \
+              '</component>' \
+              > "$DEB_TMP/usr/share/metainfo/io.github.AlienTechSoftware.notecraft.metainfo.xml"
             find "$DEB_TMP" -path "$DEB_TMP/DEBIAN" -prune -o -type d -exec chmod 755 {} +
             find "$DEB_TMP/usr" -type f -exec chmod 644 {} +
             chmod 755 "$DEB_TMP/usr/bin/"*
@@ -129,6 +149,14 @@ jobs:
 
           RPM_ROOT="$(mktemp -d)"
           dpkg-deb -x "$DEB_FILE" "$RPM_ROOT"
+
+          printf '%s\n' \
+            '#!/bin/sh' \
+            '/usr/bin/update-desktop-database -q /usr/share/applications || :' \
+            '/usr/bin/gtk-update-icon-cache -f -t /usr/share/icons/hicolor || :' \
+            > /tmp/rpm-post.sh
+          chmod 755 /tmp/rpm-post.sh
+
           fpm -s dir -t rpm \
             -n notecraft \
             -v "${{ env.VERSION }}" \
@@ -139,10 +167,13 @@ jobs:
             --url "https://${GH_HOST}/${UPSTREAM_REPO}" \
             --license "MIT OR Apache-2.0" \
             --rpm-autoreq \
+            --after-install /tmp/rpm-post.sh \
+            --after-remove /tmp/rpm-post.sh \
             -C "$RPM_ROOT" \
             -p "../out/notecraft-${{ env.VERSION }}-1.${RPM_ARCH}.rpm" \
             .
-          rm -rf "$RPM_ROOT"
+          rm -rf "$RPM_ROOT" /tmp/rpm-post.sh
+
       - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.arch }}
@@ -345,7 +376,7 @@ jobs:
         run: |
           set -eo pipefail
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev createrepo-c rpm gnupg openssl python3-pip openjdk-21-jre-headless jq
+          sudo apt-get install -y dpkg-dev createrepo-c rpm gnupg openssl python3-pip openjdk-21-jre-headless jq appstream
           pip3 install --break-system-packages fdroidserver
           GL_API="https://gitlab.com"
           GL_CLI_REL="/api/v4/projects/gitlab-org%2Fcli/releases/permalink/latest"
@@ -542,6 +573,24 @@ jobs:
 
           # 4. DNF/YUM signed metadata (apuntando --baseurl a GitHub Releases)
           createrepo_c --baseurl "${REL_BASE}" rpm/
+
+          # Generar catálogo AppStream desde los RPMs e inyectarlo en repodata/
+          appstreamcli compose \
+            --origin=craft-repo \
+            --result-root=rpm/appstream-out \
+            --data-dir=rpm/appstream-out/xml \
+            --icons-dir=rpm/appstream-out/icons \
+            rpm/
+
+          if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
+            modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
+          fi
+          if [ -f rpm/appstream-out/icons/craft-repo-icons.tar.gz ]; then
+            modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/icons/craft-repo-icons.tar.gz rpm/repodata/
+          fi
+          rm -rf rpm/appstream-out
+
+          # Firmar repomd.xml AL FINAL (después de modifyrepo_c)
           gpg --batch --yes --detach-sign --armor rpm/repodata/repomd.xml
 
           # 5. F-Droid repo index (apuntando archive_url a GitHub Releases)
