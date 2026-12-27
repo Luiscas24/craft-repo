@@ -637,10 +637,18 @@ jobs:
             rpm/compose-root
 
           if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
-            gunzip -c rpm/appstream-out/xml/craft-repo.xml.gz | \
-              sed 's|<id>io.github.AlienTechSoftware.notecraft</id>|<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>|' | \
-              gzip > rpm/appstream-out/xml/craft-repo-fixed.xml.gz
-            mv rpm/appstream-out/xml/craft-repo-fixed.xml.gz rpm/appstream-out/xml/craft-repo.xml.gz
+            python3 -c '
+          import gzip
+          with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "rt", encoding="utf-8") as f:
+              xml = f.read()
+          if "<pkgname>" not in xml:
+              xml = xml.replace(
+                  "<id>io.github.AlienTechSoftware.notecraft</id>",
+                  "<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>"
+              )
+          with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "wt", encoding="utf-8") as f:
+              f.write(xml)
+          '
             modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
           fi
           if [ -f rpm/appstream-out/icons/craft-repo-icons.tar.gz ]; then
