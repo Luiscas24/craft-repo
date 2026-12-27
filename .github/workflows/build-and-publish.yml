@@ -637,6 +637,10 @@ jobs:
             rpm/compose-root
 
           if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
+            gunzip -c rpm/appstream-out/xml/craft-repo.xml.gz | \
+              sed 's|<id>io.github.AlienTechSoftware.notecraft</id>|<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>|' | \
+              gzip > rpm/appstream-out/xml/craft-repo-fixed.xml.gz
+            mv rpm/appstream-out/xml/craft-repo-fixed.xml.gz rpm/appstream-out/xml/craft-repo.xml.gz
             modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
           fi
           if [ -f rpm/appstream-out/icons/craft-repo-icons.tar.gz ]; then
