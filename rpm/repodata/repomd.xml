@@ -1,54 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repomd xmlns="http://linux.duke.edu/metadata/repo" xmlns:rpm="http://linux.duke.edu/metadata/rpm">
-  <revision>1798341354</revision>
+  <revision>1798342395</revision>
   <data type="primary">
-    <checksum type="sha256">170c7a424c6388b7c8f2bad011101c48c2dcb50565f13b8e6d4976b3534412f0</checksum>
-    <open-checksum type="sha256">ef285cef0fb82b9e180316950fe4fe6ce84d94e91f2cd62c1ca1b4028b8ef72b</open-checksum>
-    <location href="repodata/170c7a424c6388b7c8f2bad011101c48c2dcb50565f13b8e6d4976b3534412f0-primary.xml.gz"/>
-    <timestamp>1798341353</timestamp>
-    <size>1079</size>
-    <open-size>4513</open-size>
+    <checksum type="sha256">6b856ab30a76481e04939b6ae435384acba6f0b0bc568f037d7cabf13be72cdc</checksum>
+    <open-checksum type="sha256">72701376f20c17aadd4de04ad80873535461792c4ced187378eeb8ace7d607d2</open-checksum>
+    <location href="repodata/6b856ab30a76481e04939b6ae435384acba6f0b0bc568f037d7cabf13be72cdc-primary.xml.gz"/>
+    <timestamp>1798342395</timestamp>
+    <size>1082</size>
+    <open-size>4490</open-size>
   </data>
   <data type="filelists">
-    <checksum type="sha256">53e8922a98e7968324c9ced4bffafc00964b6d408730658165ec9ea2984ea42a</checksum>
-    <open-checksum type="sha256">c47c0d1e7bb4e6e9d2183eb364db5db83d987f4b23753be24ed7e38cd555ab4f</open-checksum>
-    <location href="repodata/53e8922a98e7968324c9ced4bffafc00964b6d408730658165ec9ea2984ea42a-filelists.xml.gz"/>
-    <timestamp>1798341353</timestamp>
-    <size>557</size>
+    <checksum type="sha256">810b3c9e1421119c78f5cde279de799198faa165b8bea199d18984e0e5b9749e</checksum>
+    <open-checksum type="sha256">383830fa8f27d99ad8ecbe6ae3a1440f485b2a2d1dfe6b74e1a84f3cdb4fb570</open-checksum>
+    <location href="repodata/810b3c9e1421119c78f5cde279de799198faa165b8bea199d18984e0e5b9749e-filelists.xml.gz"/>
+    <timestamp>1798342395</timestamp>
+    <size>556</size>
     <open-size>2860</open-size>
   </data>
   <data type="other">
-    <checksum type="sha256">de8d9d16511672db75062bc2eb749df79def7222a40c9cd92de36fa2c16acee5</checksum>
-    <open-checksum type="sha256">27ca0d107e48a8dda6a74983dfd92394d28b6b8fc8f9567316e15c61f910bffc</open-checksum>
-    <location href="repodata/de8d9d16511672db75062bc2eb749df79def7222a40c9cd92de36fa2c16acee5-other.xml.gz"/>
-    <timestamp>1798341353</timestamp>
-    <size>370</size>
+    <checksum type="sha256">0a35b46b0be593e1c03d90d71a4be7bb94dd2fe4bbc76fefb0d4a1afed75c7dc</checksum>
+    <open-checksum type="sha256">a28d669662c97506b7cb2712c00eb8ea4c0ee352ae7e269e9f614d5426206ccd</open-checksum>
+    <location href="repodata/0a35b46b0be593e1c03d90d71a4be7bb94dd2fe4bbc76fefb0d4a1afed75c7dc-other.xml.gz"/>
+    <timestamp>1798342395</timestamp>
+    <size>371</size>
     <open-size>718</open-size>
   </data>
   <data type="primary_db">
-    <checksum type="sha256">90f459d3ad3e92a11f1a1d31a6ef54396a06a77b85f5e994e06723bd5b70b60d</checksum>
-    <open-checksum type="sha256">a3a8d308e19c4d6dc52d65906bfadb11eb9d0a6490ee191590ab543dc49e54c2</open-checksum>
-    <location href="repodata/90f459d3ad3e92a11f1a1d31a6ef54396a06a77b85f5e994e06723bd5b70b60d-primary.sqlite.bz2"/>
-    <timestamp>1798341353</timestamp>
-    <size>3088</size>
+    <checksum type="sha256">a208f398db01fcdbafe6b5310671011f0521a8a1b823873af71f206cc2d621b0</checksum>
+    <open-checksum type="sha256">3ad537e634f5348a55582aabed5df12adf618c5a00d0043b038be6296cfa2a7d</open-checksum>
+    <location href="repodata/a208f398db01fcdbafe6b5310671011f0521a8a1b823873af71f206cc2d621b0-primary.sqlite.bz2"/>
+    <timestamp>1798342395</timestamp>
+    <size>3086</size>
     <open-size>106496</open-size>
     <database_version>10</database_version>
   </data>
   <data type="filelists_db">
-    <checksum type="sha256">04694fd70d02c7a2b1221286c07f2be2a432f5d0fe8ec80c46e164e65b828db5</checksum>
-    <open-checksum type="sha256">4f36ebd242fcc690fc4b6f5fea0337924ec8b08049febbc49f52c0ff192454cf</open-checksum>
-    <location href="repodata/04694fd70d02c7a2b1221286c07f2be2a432f5d0fe8ec80c46e164e65b828db5-filelists.sqlite.bz2"/>
-    <timestamp>1798341353</timestamp>
-    <size>1667</size>
+    <checksum type="sha256">b5858ee954079fda26bd46df2dd5eadb66728d08bfada22034f2e469518c8404</checksum>
+    <open-checksum type="sha256">817376f1c8a69ea170783987022bf5a175aa45b1af1fb20f7bd2092fc1acb2cd</open-checksum>
+    <location href="repodata/b5858ee954079fda26bd46df2dd5eadb66728d08bfada22034f2e469518c8404-filelists.sqlite.bz2"/>
+    <timestamp>1798342395</timestamp>
+    <size>1654</size>
     <open-size>28672</open-size>
     <database_version>10</database_version>
   </data>
   <data type="other_db">
-    <checksum type="sha256">3b13baaa3477b388af02530d8f4dfcc391085e862b2589e3aee46091b14ef063</checksum>
-    <open-checksum type="sha256">905974be5773b5177f0af93a2b04ff504c957fd327206351108aebb7395ebbea</open-checksum>
-    <location href="repodata/3b13baaa3477b388af02530d8f4dfcc391085e862b2589e3aee46091b14ef063-other.sqlite.bz2"/>
-    <timestamp>1798341353</timestamp>
-    <size>860</size>
+    <checksum type="sha256">26cd168c3fb0a540301c60979ab0c8ea275eb08b664340d57f672397bc568029</checksum>
+    <open-checksum type="sha256">6ee22eb9528062f6d6bde38b61059baa05d90d4c44e3e7cb67bdae1fdd78311e</open-checksum>
+    <location href="repodata/26cd168c3fb0a540301c60979ab0c8ea275eb08b664340d57f672397bc568029-other.sqlite.bz2"/>
+    <timestamp>1798342395</timestamp>
+    <size>857</size>
     <open-size>24576</open-size>
     <database_version>10</database_version>
   </data>
@@ -56,8 +56,16 @@
     <checksum type="sha256">288a16994a7ebcbc80a1638ccffd1424c3f8d3cb15c8f74cf8c99f6469caa88d</checksum>
     <open-checksum type="sha256">bad50580c069eaff8b75ad17f7d8c4ce6626efb0fcd9ddf06dcfe1e0096d1843</open-checksum>
     <location href="repodata/288a16994a7ebcbc80a1638ccffd1424c3f8d3cb15c8f74cf8c99f6469caa88d-craft-repo.xml.gz"/>
-    <timestamp>1798341358</timestamp>
+    <timestamp>1798342402</timestamp>
     <size>1234</size>
     <open-size>4205</open-size>
+  </data>
+  <data type="appstream-icons">
+    <checksum type="sha256">04af1511db869a8358090273845307b6041d2c698963fd38beb389596947a715</checksum>
+    <open-checksum type="sha256">833469294f5688f2e1e7031c19eaff662f111e1c3914f10781efa942fd2983d4</open-checksum>
+    <location href="repodata/04af1511db869a8358090273845307b6041d2c698963fd38beb389596947a715-craft-repo-icons.tar.gz"/>
+    <timestamp>1798342402</timestamp>
+    <size>58011</size>
+    <open-size>71680</open-size>
   </data>
 </repomd>
