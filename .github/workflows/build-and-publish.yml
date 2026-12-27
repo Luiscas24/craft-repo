@@ -639,7 +639,8 @@ jobs:
             --icons-dir=rpm/appstream-out/icons \
             rpm/compose-root
 
-          if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
+          
+                    if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
             python3 -c '
           import gzip
           with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "rt", encoding="utf-8") as f:
@@ -648,6 +649,11 @@ jobs:
               xml = xml.replace(
                   "<id>io.github.AlienTechSoftware.notecraft</id>",
                   "<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>"
+              )
+          if "type=\"remote\"" not in xml:
+              xml = xml.replace(
+                  "<icon type=\"stock\">notecraft</icon>",
+                  "<icon type=\"stock\">notecraft</icon>\n    <icon type=\"remote\" width=\"128\" height=\"128\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-128.png</icon>\n    <icon type=\"remote\" width=\"256\" height=\"256\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-256.png</icon>\n    <icon type=\"remote\" width=\"512\" height=\"512\">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png</icon>"
               )
           with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "wt", encoding="utf-8") as f:
               f.write(xml)
@@ -681,6 +687,9 @@ jobs:
           '
 
           GITLAB_HOST=gitlab.com glab packages upload fdroid/repo/notecraft-android-arm64.apk --name notecraft --version "${VERSION}" --repo Luiscas24/craft-repo
+
+          mkdir -p fdroid/repo/icons
+          curl -fsSL "https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png" -o fdroid/repo/icons/icon.png
 
           cd fdroid
           fdroid update --create-metadata
