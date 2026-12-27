@@ -612,13 +612,16 @@ jobs:
           # 4. DNF/YUM signed metadata (apuntando --baseurl a GitHub Releases)
           createrepo_c --baseurl "${REL_BASE}" rpm/
 
-          # Generar catálogo AppStream desde los RPMs e inyectarlo en repodata/
+          # Extraer un RPM a un directorio temporal para que appstreamcli compose lea usr/share/
+          mkdir -p rpm/compose-root
+          (cd rpm/compose-root && rpm2cpio ../notecraft-${VERSION}-1.x86_64.rpm | cpio -idmu --quiet)
+
           appstreamcli compose \
             --origin=craft-repo \
             --result-root=rpm/appstream-out \
             --data-dir=rpm/appstream-out/xml \
             --icons-dir=rpm/appstream-out/icons \
-            rpm/
+            rpm/compose-root
 
           if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
             modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
@@ -626,7 +629,7 @@ jobs:
           if [ -f rpm/appstream-out/icons/craft-repo-icons.tar.gz ]; then
             modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/icons/craft-repo-icons.tar.gz rpm/repodata/
           fi
-          rm -rf rpm/appstream-out
+          rm -rf rpm/appstream-out rpm/compose-root
 
           # Firmar repomd.xml AL FINAL (después de modifyrepo_c)
           gpg --batch --yes --detach-sign --armor rpm/repodata/repomd.xml
