@@ -797,9 +797,7 @@ jobs:
           git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
           git push --force origin macports
           git checkout -f gh-pages
-          git clean -fd
-          rm -rf /tmp/macports_editors
-
+          rm -rf editors /tmp/macports_editors
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
