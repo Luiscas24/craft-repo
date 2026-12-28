@@ -789,15 +789,17 @@ jobs:
           '
 
           # Publicar árbol plano de MacPorts directamente en la rama 'macports' (cero caché CDN)
-          ORIGIN_URL=$(git remote get-url origin)
-          git -C macports init -b macports
-          git -C macports config user.name "github-actions[bot]"
-          git -C macports config user.email "41898282+github-actions[bot]@https://github.com"
-          git -C macports add editors
-          git -C macports commit -m "chore(macports): actualizar port notecraft v${VERSION}"
-          git -C macports remote add origin "$ORIGIN_URL"
-          git -C macports push --force origin macports
-          rm -rf macports/.git
+          cp -r macports/editors /tmp/macports_editors
+          git checkout --orphan macports
+          git rm -rf .
+          cp -r /tmp/macports_editors editors
+          git add editors
+          git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
+          git push --force origin macports
+          git checkout -f gh-pages
+          git clean -fd
+          rm -rf /tmp/macports_editors
+
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
