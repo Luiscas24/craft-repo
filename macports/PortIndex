@@ -1,2 +1,2 @@
-notecraft 0.0.45
+notecraft 390
 variants {} portdir editors/notecraft description {Clean-room OneNote alternative built in Rust} homepage https://github.com/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {MIT Apache-2} maintainers Luiscas24 long_description {Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering} version 0.0.45 categories editors
