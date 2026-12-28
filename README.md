@@ -72,31 +72,24 @@ sudo printf '%s\n' \
 sudo dnf install -y notecraft
 ```
 
-### 4. macOS (MacPorts) — *En pruebas*
+### 4. macOS (MacPorts) — En pruebas
 
-1. Descarga e instala la clave pública `signify` del repositorio en MacPorts:
-
-```bash
-sudo mkdir -p /opt/local/share/macports/keys/ports
-sudo curl -fsSL https://luiscas24.github.io/craft-repo/craft-repo-ports.pub -o /opt/local/share/macports/keys/ports/craft-repo.pub
-```
-
-2. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
+1. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
 
 ```bash
-grep -qxF 'https://luiscas24.github.io/craft-repo/macports/ports.tar.gz' /opt/local/etc/macports/sources.conf || sudo sed -i '' '/\[default\]/i\
-https://luiscas24.github.io/craft-repo/macports/ports.tar.gz\
+grep -qxF 'git+https://github.com' /opt/local/etc/macports/sources.conf || sudo sed -i '' '/^rsync:\/\/.*\[default\]/i\
+git+https://github.com
 ' /opt/local/etc/macports/sources.conf
 ```
 
-3. Actualiza el índice e instala NoteCraft:
+2. Actualiza el índice e instala NoteCraft:
 
 ```bash
 sudo port sync
 sudo port install notecraft
 ```
 
-*(Nota: En Macs antiguos con OpenCore Legacy Patcher o GPUs sin soporte completo de Metal, NoteCraft activa OpenGL automáticamente, pero también puedes forzarlo ejecutando `NOTECRAFT_RENDERER=glow notecraft`).*
+*(Nota: En Macs antiguos con OpenCore Legacy Patcher o GPUs sin soporte completo de Metal, NoteCraft activa OpenGL automáticamente, pero también puedes forzarlo ejecutando `NOTECRAFT_RENDERER=glow notecraft`.)*
 
 ---
 
