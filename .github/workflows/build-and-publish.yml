@@ -182,7 +182,7 @@ jobs:
             dpkg-deb --build --root-owner-group "$DEB_TMP" "$DEB_FILE"
             rm -rf "$DEB_TMP"
           fi
-                    GH_HOST="github.com"
+          GH_HOST="github.com"
           UPSTREAM_REPO="AlienTechSoftware/notecraft"
 
           RPM_ARCH="${{ matrix.arch }}"
@@ -789,12 +789,13 @@ jobs:
           '
 
           # Publicar árbol plano de MacPorts directamente en la rama 'macports' (cero caché CDN)
+          ORIGIN_URL=$(git remote get-url origin)
           git -C macports init -b macports
           git -C macports config user.name "github-actions[bot]"
-          git -C macports config user.email "github-actions[bot]@https://github.com"
+          git -C macports config user.email "41898282+github-actions[bot]@https://github.com"
           git -C macports add editors
           git -C macports commit -m "chore(macports): actualizar port notecraft v${VERSION}"
-          git -C macports remote add origin "https://x-access-token:${GITHUB_TOKEN}@https://github.com{GITHUB_REPOSITORY}.git"
+          git -C macports remote add origin "$ORIGIN_URL"
           git -C macports push --force origin macports
           rm -rf macports/.git
 
