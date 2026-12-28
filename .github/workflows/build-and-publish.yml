@@ -793,9 +793,10 @@ jobs:
           import os
           v = os.environ["VERSION"]
           gh = os.environ["GH_SERVER"]
-          with open("PortIndex", "w") as out:
-              out.write(f"notecraft {v}\n")
-              out.write(f"variants {{}} portdir editors/notecraft description {{Clean-room OneNote alternative built in Rust}} homepage {gh}/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {{MIT Apache-2}} maintainers Luiscas24 long_description {{Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering}} version {v} categories editors\n")
+          entry = f"variants {{}} portdir editors/notecraft description {{Clean-room OneNote alternative built in Rust}} homepage {gh}/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {{MIT Apache-2}} maintainers Luiscas24 long_description {{Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering}} version {v} categories editors\n"
+          with open("PortIndex", "w", encoding="utf-8") as out:
+              out.write(f"notecraft {len(entry.encode(\"utf-8\"))}\n")
+              out.write(entry)
           '
           cd ..
 
