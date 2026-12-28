@@ -74,12 +74,11 @@ sudo dnf install -y notecraft
 
 ### 4. macOS (MacPorts) — *En pruebas*
 
-1. Importa y registra la clave GPG pública del repositorio en MacPorts:
+1. Descarga e instala la clave pública `signify` del repositorio en MacPorts:
 
 ```bash
-sudo mkdir -p /opt/local/share/macports/keys/craft-repo
-sudo curl -fsSL https://luiscas24.github.io/craft-repo/apt/KEY.gpg -o /opt/local/share/macports/keys/craft-repo/craft-repo.pub
-grep -qxF '/opt/local/share/macports/keys/craft-repo/craft-repo.pub' /opt/local/etc/macports/pubkeys.conf || echo '/opt/local/share/macports/keys/craft-repo/craft-repo.pub' | sudo tee -a /opt/local/etc/macports/pubkeys.conf > /dev/null
+sudo mkdir -p /opt/local/share/macports/keys/ports
+sudo curl -fsSL https://luiscas24.github.io/craft-repo/craft-repo-ports.pub -o /opt/local/share/macports/keys/ports/craft-repo.pub
 ```
 
 2. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):

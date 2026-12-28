@@ -418,7 +418,7 @@ jobs:
         run: |
           set -eo pipefail
           sudo apt-get update
-          sudo apt-get install -y dpkg-dev createrepo-c rpm gnupg openssl python3-pip openjdk-21-jre-headless jq appstream appstream-compose
+          sudo apt-get install -y dpkg-dev createrepo-c rpm gnupg openssl python3-pip openjdk-21-jre-headless jq appstream appstream-compose signify-openbsd
           pip3 install --break-system-packages fdroidserver
           GL_API="https://gitlab.com"
           GL_CLI_REL="/api/v4/projects/gitlab-org%2Fcli/releases/permalink/latest"
@@ -430,6 +430,7 @@ jobs:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          MACPORTS_SIGNIFY_SEC: ${{ secrets.MACPORTS_SIGNIFY_SEC }}
           REPO_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
           GH_REPO: ${{ github.repository }}
           GH_SERVER: ${{ github.server_url }}
@@ -796,12 +797,14 @@ jobs:
               out.write(f"notecraft {v}\n")
               out.write(f"variants {{}} portdir editors/notecraft description {{Clean-room OneNote alternative built in Rust}} homepage {gh}/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {{MIT Apache-2}} maintainers Luiscas24 long_description {{Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering}} version {v} categories editors\n")
           '
-          gpg --batch --yes --detach-sign --armor PortIndex
           cd ..
 
-          # Empaquetar y firmar el árbol de MacPorts para sincronización HTTP/HTTPS
-          tar -czf macports/ports.tar.gz -C macports editors PortIndex PortIndex.asc
-          gpg --batch --yes --detach-sign --armor macports/ports.tar.gz
+          # Empaquetar y firmar el árbol de MacPorts con signify para sincronización HTTP/HTTPS
+          tar -czf macports/ports.tar.gz -C macports editors PortIndex
+          rm -f macports/PortIndex.asc macports/ports.tar.gz.asc
+          printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
+          signify-openbsd -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
+          rm -f /tmp/macports.sec
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
