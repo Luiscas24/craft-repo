@@ -795,13 +795,15 @@ jobs:
           gh = os.environ["GH_SERVER"]
           entry = f"variants {{}} portdir editors/notecraft description {{Clean-room OneNote alternative built in Rust}} homepage {gh}/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {{MIT Apache-2}} maintainers Luiscas24 long_description {{Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering}} version {v} categories editors\n"
           with open("PortIndex", "w", encoding="utf-8") as out:
-              out.write(f"notecraft {len(entry.encode(\"utf-8\"))}\n")
+              out.write(f"notecraft {len(entry.encode())}\n")
               out.write(entry)
+          with open("PortIndex.quick", "w", encoding="utf-8") as qout:
+              qout.write("notecraft\t0\n")
           '
           cd ..
 
           # Empaquetar y firmar el árbol de MacPorts con signify para sincronización HTTP/HTTPS
-          tar -czf macports/ports.tar.gz -C macports editors PortIndex
+          tar -czf macports/ports.tar.gz -C macports editors PortIndex PortIndex.quick
           rm -f macports/PortIndex.asc macports/ports.tar.gz.asc
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
           signify-openbsd -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
