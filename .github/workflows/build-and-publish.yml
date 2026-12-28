@@ -788,26 +788,15 @@ jobs:
               f.write("\n".join(line[10:] if line.startswith("          ") else line for line in portfile.splitlines()))
           '
 
-          cd macports
-          VERSION="$VERSION" GH_SERVER="$GH_SERVER" python3 -c '
-          import os
-          v = os.environ["VERSION"]
-          gh = os.environ["GH_SERVER"]
-          entry = f"variants {{}} portdir editors/notecraft description {{Clean-room OneNote alternative built in Rust}} homepage {gh}/AlienTechSoftware/notecraft epoch 0 platforms darwin name notecraft license {{MIT Apache-2}} maintainers Luiscas24 long_description {{Offline-first notebook app packaged by Luiscas24/craft-repo with automatic Wgpu/Glow GPU rendering}} version {v} categories editors\n"
-          with open("PortIndex", "w", encoding="utf-8") as out:
-              out.write(f"notecraft {len(entry.encode())}\n")
-              out.write(entry)
-          with open("PortIndex.quick", "w", encoding="utf-8") as qout:
-              qout.write("notecraft\t0\n")
-          '
-          cd ..
-
-          # Empaquetar y firmar el árbol de MacPorts con signify para sincronización HTTP/HTTPS
-          tar -czf macports/ports.tar.gz -C macports editors PortIndex PortIndex.quick
-          rm -f macports/PortIndex.asc macports/ports.tar.gz.asc
-          printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
-          signify-openbsd -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
-          rm -f /tmp/macports.sec
+          # Publicar árbol plano de MacPorts directamente en la rama 'macports' (cero caché CDN)
+          git -C macports init -b macports
+          git -C macports config user.name "github-actions[bot]"
+          git -C macports config user.email "github-actions[bot]@https://github.com"
+          git -C macports add editors
+          git -C macports commit -m "chore(macports): actualizar port notecraft v${VERSION}"
+          git -C macports remote add origin "https://x-access-token:${GITHUB_TOKEN}@https://github.com{GITHUB_REPOSITORY}.git"
+          git -C macports push --force origin macports
+          rm -rf macports/.git
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
