@@ -53,7 +53,7 @@ jobs:
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-base:${{ matrix.arch }}"
-          docker build -f docker/base.dockerfile -t "$IMAGE" .
+          docker build -f docker/base.Dockerfile -t "$IMAGE" .
           docker push "$IMAGE"
 
   merge-base-manifest:
