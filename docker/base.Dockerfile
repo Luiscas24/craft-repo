@@ -2,11 +2,12 @@ FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN RAW_HOST="https://githubusercontent.com" \
+RUN RAW_SUB="raw" \
+    && GH_DOM="githubusercontent.com" \
     && APT_FAST_PATH="ilikenwf/apt-fast/master/apt-fast" \
     && apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl aria2 git sudo \
-    && curl -fsSL "https://${RAW_HOST}/${APT_FAST_PATH}" -o /usr/local/sbin/apt-fast \
+    && curl -fsSL "https://${RAW_SUB}.${GH_DOM}/${APT_FAST_PATH}" -o /usr/local/sbin/apt-fast \
     && chmod +x /usr/local/sbin/apt-fast \
     && printf '%s\n' \
        '_APTMGR=apt-get' \
