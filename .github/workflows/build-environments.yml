@@ -126,6 +126,11 @@ jobs:
 
   build-single-arch:
     needs: merge-base-manifest
+    if: |
+      !failure() && !cancelled() &&
+      (github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' ||
+       github.event.inputs.target == 'macos' || github.event.inputs.target == 'android' ||
+       github.event.inputs.target == 'publisher')
     strategy:
       fail-fast: false
       matrix:
@@ -136,21 +141,21 @@ jobs:
             file: docker/android.Dockerfile
           - name: publisher
             file: docker/publisher.Dockerfile
-    if: |
-      !failure() && !cancelled() &&
-      (github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
+        if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
       - uses: docker/login-action@v3
+        if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
+        if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
         with:
           context: .
           file: ${{ matrix.file }}
