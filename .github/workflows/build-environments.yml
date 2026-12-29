@@ -129,7 +129,7 @@ jobs:
             "${IMAGE}:amd64" \
             "${IMAGE}:arm64"
 
-    build-single-arch:
+  build-single-arch:
     needs: merge-base-manifest
     if: |
       !failure() && !cancelled() &&
