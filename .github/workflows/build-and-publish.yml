@@ -410,13 +410,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Configure Git safe directory & identity
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - uses: actions/checkout@v7
         with:
           ref: gh-pages
-      - name: Configure Git identity
-        run: |
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
