@@ -1,5 +1,5 @@
 name: "Clean Docker Registry Login"
-description: "Configura un credential helper en memoria para evitar credenciales en texto plano en ~/.docker/config.json"
+description: "Configura un credential helper en memoria exclusivo para ghcr.io sin almacenar credenciales en disco"
 
 inputs:
   registry:
@@ -27,12 +27,18 @@ runs:
         cat << 'EOF' > "$HOME/.local/bin/docker-credential-env"
         #!/bin/sh
         case "$1" in
-          get) printf '{"Username":"%s","Secret":"%s"}\n' "$DOCKER_USER" "$DOCKER_TOKEN" ;;
+          get)
+            SERVER="$(cat)"
+            case "$SERVER" in
+              *ghcr.io*) printf '{"Username":"%s","Secret":"%s"}\n' "$DOCKER_USER" "$DOCKER_TOKEN" ;;
+              *) exit 1 ;;
+            esac
+            ;;
           store|erase) cat >/dev/null ;;
         esac
         EOF
         chmod +x "$HOME/.local/bin/docker-credential-env"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
         export PATH="$HOME/.local/bin:$PATH"
-        printf '{"credsStore":"env"}\n' > "$HOME/.docker/config.json"
+        printf '{"credHelpers":{"ghcr.io":"env"}}\n' > "$HOME/.docker/config.json"
         echo "$DOCKER_TOKEN" | docker login "$REGISTRY" -u "$DOCKER_USER" --password-stdin
