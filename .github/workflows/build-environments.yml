@@ -106,7 +106,7 @@ jobs:
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-linux:${{ matrix.arch }}"
-          docker build -f docker/linux.dockerfile -t "$IMAGE" .
+          docker build -f docker/linux.Dockerfile -t "$IMAGE" .
           docker push "$IMAGE"
 
   merge-linux-manifest:
@@ -141,11 +141,11 @@ jobs:
       matrix:
         include:
           - name: macos
-            file: docker/macos.dockerfile
+            file: docker/macos.Dockerfile
           - name: android
-            file: docker/android.dockerfile
+            file: docker/android.Dockerfile
           - name: publisher
-            file: docker/publisher.dockerfile
+            file: docker/publisher.Dockerfile
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
