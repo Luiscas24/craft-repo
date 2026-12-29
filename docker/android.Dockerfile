@@ -13,5 +13,7 @@ RUN RUSTUP_HOST="sh.rustup.rs" \
     && curl --proto '=https' --tlsv1.2 -sSf "https://${RUSTUP_HOST}" | sh -s -- -y --default-toolchain stable --profile minimal \
     && mkdir -p /opt/android-sdk \
     && git clone --depth 1 "https://${GH_HOST}/AlienTechSoftware/notecraft.git" /tmp/notecraft \
-    && bash /tmp/notecraft/android/ci-setup.sh \
-    && rm -rf /tmp/notecraft /usr/local/cargo/registry /usr/local/cargo/git /tmp/* /var/lib/apt/lists/*
+    && touch /tmp/gh_env /tmp/gh_path \
+    && GITHUB_ENV=/tmp/gh_env GITHUB_PATH=/tmp/gh_path bash /tmp/notecraft/android/ci-setup.sh \
+    && cat /tmp/gh_env >> /etc/environment \
+    && rm -rf /tmp/notecraft /tmp/gh_env /tmp/gh_path /usr/local/cargo/registry /usr/local/cargo/git /tmp/* /var/lib/apt/lists/*
