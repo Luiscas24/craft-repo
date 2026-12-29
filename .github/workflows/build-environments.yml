@@ -129,7 +129,7 @@ jobs:
             "${IMAGE}:amd64" \
             "${IMAGE}:arm64"
 
-  build-single-arch:
+    build-single-arch:
     needs: merge-base-manifest
     if: |
       !failure() && !cancelled() &&
@@ -141,11 +141,11 @@ jobs:
       matrix:
         include:
           - name: macos
-            file: docker/macos.Dockerfile
+            file: docker/macos.dockerfile
           - name: android
-            file: docker/android.Dockerfile
+            file: docker/android.dockerfile
           - name: publisher
-            file: docker/publisher.Dockerfile
+            file: docker/publisher.dockerfile
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -158,6 +158,11 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ env.DOCKER_USER }}
           token: ${{ env.DOCKER_TOKEN }}
+      - name: Prepare Android cmdline-tools from runner
+        if: matrix.name == 'android' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == 'android')
+        run: |
+          mkdir -p .android-cmdline-tools
+          cp -r /usr/local/lib/android/sdk/cmdline-tools/latest .android-cmdline-tools/latest
       - name: Build and push ${{ matrix.name }} image
         if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
         run: |
