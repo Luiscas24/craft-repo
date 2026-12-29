@@ -552,8 +552,12 @@ jobs:
           TAG="notecraft-v${VERSION}"
           REL_BASE="${GH_SERVER}/${GH_REPO}/releases/download/${TAG}"
           # 2. Subir todos los binarios pesados (incluyendo los RPM ya firmados) al GitHub Release
-          GH_API="https://github.com"
-          GH_UPL="https://github.com"
+          GH_DOM="github.com"
+          API_SUB="api"
+          UPL_SUB="uploads"
+          GH_API="https://${API_SUB}.${GH_DOM}"
+          GH_UPL="https://${UPL_SUB}.${GH_DOM}"
+
           REL_JSON=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "${GH_API}/repos/${GH_REPO}/releases/tags/${TAG}" || true)
           REL_ID=$(echo "$REL_JSON" | jq -r '.id // empty')
           if [ -z "$REL_ID" ]; then
@@ -569,7 +573,6 @@ jobs:
             curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
               --data-binary @"$f" "${GH_UPL}/repos/${GH_REPO}/releases/${REL_ID}/assets?name=${FNAME}" >/dev/null
           done
-
 
           # 3. Build lightweight APT installer package (cartucho)
           DEB_REF=$(find upload_bin -name "*amd64.deb" | head -n1)
