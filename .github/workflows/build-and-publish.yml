@@ -552,7 +552,7 @@ jobs:
           find artifacts -name "*.apk" -exec cp {} fdroid/repo/ \;
           find artifacts -name "*.tar.gz" -exec cp {} staging/ \;
           # 1. Firmar RPMs ANTES de copiarlos a upload_bin para que coincida el SHA256 con createrepo_c
-          rpm --define "_gpg_name $KEY_ID" --define "_gpg_sign_cmd_extra_args --batch --yes" --addsign rpm/*.rpm
+          rpm --define "_gpg_name $KEY_ID" --define "_gpg_sign_cmd_extra_args --batch --yes --pinentry-mode loopback" --addsign rpm/*.rpm
           cp rpm/*.rpm upload_bin/
           cp fdroid/repo/*.apk upload_bin/
           cp staging/*.tar.gz upload_bin/
