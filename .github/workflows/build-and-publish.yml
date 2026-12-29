@@ -312,13 +312,14 @@ jobs:
     env:
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
-      - name: Clone and setup Android SDK
+      - name: Clone upstream NoteCraft
         run: |
-          git clone --depth 1 https://github.com/AlienTechSoftware/notecraft.git src
-      - name: Patch smart GPU auto-detection and build signed APK
+          GH_HOST="github.com"
+          git clone --depth 1 "https://${GH_HOST}/AlienTechSoftware/notecraft.git" src
+
+      - name: Patch smart GPU auto-detection
         working-directory: src
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/release.p12"
           sed -i 's/"persistence", "wgpu"/"persistence", "wgpu", "glow"/' android/Cargo.toml
           sed -i 's/--locked//g' android/build.sh
 
@@ -370,6 +371,15 @@ jobs:
               f.write(code)
           '
 
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: "src"
+          prefix-key: "android-arm64"
+
+      - name: Build and sign APK
+        working-directory: src
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "/tmp/release.p12"
           unset ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
           bash android/build.sh
 
@@ -377,22 +387,21 @@ jobs:
           RAW_APK=$(find dist/android -name "*.apk" | head -n1)
           mkdir -p ../out
           "$APKSIGNER" sign \
-            --ks "${{ runner.temp }}/release.p12" \
+            --ks "/tmp/release.p12" \
             --ks-type PKCS12 \
             --ks-pass pass: \
             --ks-key-alias craftrepo \
             --key-pass pass: \
             --out "../out/notecraft-android-arm64.apk" \
             "$RAW_APK"
+          rm -f "/tmp/release.p12"
           "$APKSIGNER" verify --verbose "../out/notecraft-android-arm64.apk"
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: "src"
-          prefix-key: "android-arm64"
+
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: out/*.apk
+
   publish-repos:
     needs: [build-linux, build-macos, build-android]
     runs-on: ubuntu-24.04
