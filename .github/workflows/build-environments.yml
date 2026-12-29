@@ -1,0 +1,158 @@
+name: Build Base Docker Environments
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Qué entorno construir"
+        required: true
+        default: "builders"
+        type: choice
+        options:
+          - builders    # Construye linux, macos, android y publisher (usa la base existente)
+          - base        # Construye SOLO la imagen base (apt-fast)
+          - all         # Construye la base primero y luego todos los builders
+          - linux
+          - macos
+          - android
+          - publisher
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository_owner }}/craft-builder
+
+jobs:
+  # =========================================================================
+  # ETAPA 1 (OPCIONAL): Imagen base con apt-fast (amd64 + arm64)
+  # =========================================================================
+  build-base-arch:
+    if: github.event.inputs.target == 'base' || github.event.inputs.target == 'all'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/base.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-base:${{ matrix.arch }}
+
+  merge-base-manifest:
+    needs: build-base-arch
+    if: github.event.inputs.target == 'base' || github.event.inputs.target == 'all'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create multi-arch manifest for base
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-base"
+          docker buildx imagetools create -t "${IMAGE}:latest" \
+            "${IMAGE}:amd64" \
+            "${IMAGE}:arm64"
+
+  # =========================================================================
+  # ETAPA 2: Builders específicos (corren directo si no se pidió 'base')
+  # =========================================================================
+  build-linux-arch:
+    needs: merge-base-manifest
+    if: |
+      !failure() && !cancelled() &&
+      (github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == 'linux')
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/linux.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-linux:${{ matrix.arch }}
+
+  merge-linux-manifest:
+    needs: build-linux-arch
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create multi-arch manifest for linux
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-linux"
+          docker buildx imagetools create -t "${IMAGE}:latest" \
+            "${IMAGE}:amd64" \
+            "${IMAGE}:arm64"
+
+  build-single-arch:
+    needs: merge-base-manifest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos
+            file: docker/macos.Dockerfile
+          - name: android
+            file: docker/android.Dockerfile
+          - name: publisher
+            file: docker/publisher.Dockerfile
+    if: |
+      !failure() && !cancelled() &&
+      (github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:latest
