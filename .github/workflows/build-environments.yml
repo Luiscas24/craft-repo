@@ -19,6 +19,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
+  DOCKER_USER: ${{ github.actor }}
+  DOCKER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 permissions:
   contents: read
@@ -42,14 +44,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/docker-login
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.DOCKER_USER }}
+          token: ${{ env.DOCKER_TOKEN }}
       - name: Build and push base image (${{ matrix.arch }})
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-base:${{ matrix.arch }}"
-          echo "$GH_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f docker/base.Dockerfile -t "$IMAGE" .
+          docker build -f docker/base.dockerfile -t "$IMAGE" .
           docker push "$IMAGE"
 
   merge-base-manifest:
@@ -57,13 +61,18 @@ jobs:
     if: github.event.inputs.target == 'base' || github.event.inputs.target == 'all'
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/docker-login
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.DOCKER_USER }}
+          token: ${{ env.DOCKER_TOKEN }}
       - name: Create multi-arch manifest for base
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-base"
-          echo "$GH_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
           docker buildx imagetools create -t "${IMAGE}:latest" \
             "${IMAGE}:amd64" \
             "${IMAGE}:arm64"
@@ -88,27 +97,34 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/docker-login
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.DOCKER_USER }}
+          token: ${{ env.DOCKER_TOKEN }}
       - name: Build and push linux image (${{ matrix.arch }})
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-linux:${{ matrix.arch }}"
-          echo "$GH_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f docker/linux.Dockerfile -t "$IMAGE" .
+          docker build -f docker/linux.dockerfile -t "$IMAGE" .
           docker push "$IMAGE"
 
   merge-linux-manifest:
     needs: build-linux-arch
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/docker-login
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.DOCKER_USER }}
+          token: ${{ env.DOCKER_TOKEN }}
       - name: Create multi-arch manifest for linux
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-linux"
-          echo "$GH_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
           docker buildx imagetools create -t "${IMAGE}:latest" \
             "${IMAGE}:amd64" \
             "${IMAGE}:arm64"
@@ -125,24 +141,27 @@ jobs:
       matrix:
         include:
           - name: macos
-            file: docker/macos.Dockerfile
+            file: docker/macos.dockerfile
           - name: android
-            file: docker/android.Dockerfile
+            file: docker/android.dockerfile
           - name: publisher
-            file: docker/publisher.Dockerfile
+            file: docker/publisher.dockerfile
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
         with:
           ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/docker-login
+        if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.DOCKER_USER }}
+          token: ${{ env.DOCKER_TOKEN }}
       - name: Build and push ${{ matrix.name }} image
         if: github.event.inputs.target == 'all' || github.event.inputs.target == 'builders' || github.event.inputs.target == matrix.name
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           IMAGE="${REGISTRY}/${OWNER}/craft-builder-${{ matrix.name }}:latest"
-          echo "$GH_TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
           docker build -f ${{ matrix.file }} -t "$IMAGE" .
           docker push "$IMAGE"
