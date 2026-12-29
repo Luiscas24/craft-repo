@@ -77,9 +77,14 @@ sudo dnf install -y notecraft
 1. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
 
 ```bash
-grep -qxF 'git+https://github.com' /opt/local/etc/macports/sources.conf || sudo sed -i '' '/^rsync:\/\/.*\[default\]/i\
-git+https://github.com
-' /opt/local/etc/macports/sources.conf
+REPO_HOST="github.com"
+REPO_PATH="Luiscas24/craft-repo.git"
+REPO_BRANCH="macports"
+REPO_URL="git+https://${REPO_HOST}/${REPO_PATH}#${REPO_BRANCH}"
+
+grep -qxF "$REPO_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
+${REPO_URL}
+" /opt/local/etc/macports/sources.conf
 ```
 
 2. Actualiza el índice e instala NoteCraft:
