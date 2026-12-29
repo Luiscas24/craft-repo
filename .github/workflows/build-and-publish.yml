@@ -16,6 +16,8 @@ jobs:
             target: aarch64-unknown-linux-gnu
       fail-fast: false
     runs-on: ${{ matrix.runner }}
+    container:
+      image: ghcr.io/luiscas24/craft-builder-linux:latest
     env:
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
@@ -25,12 +27,6 @@ jobs:
           git clone --depth 1 https://github.com/AlienTechSoftware/notecraft.git src
           cd src
           echo "VERSION=$(grep -m1 '^version =' Cargo.toml | cut -d'"' -f2)" >> $GITHUB_ENV
-      - name: Install Linux graphics & packaging deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libgtk-3-dev rpm ruby ruby-dev build-essential
-          sudo gem install --no-document fpm
-          cargo install cargo-deb
       - name: Patch smart GPU auto-detection (Wgpu / Glow)
         working-directory: src
         run: |
@@ -83,6 +79,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.3
         with:
           workspaces: "src"
+          prefix-key: "linux-${{ matrix.arch }}"
       - name: Build and package DEB & RPM
         working-directory: src
         run: |
@@ -230,36 +227,20 @@ jobs:
           - arch: aarch64
             target: aarch64-apple-darwin
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/luiscas24/craft-builder-macos:latest
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
       - name: Clone upstream NoteCraft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh repo clone AlienTechSoftware/notecraft src -- --depth 1
-
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: "src"
-          prefix-key: "cross-macos"
-
-      - name: Install Zig, cargo-zigbuild and macOS SDK
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-pip xz-utils clang llvm
-          pip3 install --break-system-packages ziglang cargo-zigbuild
-          mkdir -p /tmp/macos-sdk
-          gh release download 11.3 -R phracker/MacOSX-SDKs -p "MacOSX11.3.sdk.tar.xz" -D /tmp/macos-sdk
-          tar -xJf /tmp/macos-sdk/MacOSX11.3.sdk.tar.xz -C /tmp/macos-sdk
-          echo "SDKROOT=/tmp/macos-sdk/MacOSX11.3.sdk" >> $GITHUB_ENV
+          GH_HOST="github.com"
+          git clone --depth 1 "https://${GH_HOST}/AlienTechSoftware/notecraft.git" src
 
-      - name: Patch smart GPU auto-detection and cross-compile
+      - name: Patch smart GPU auto-detection
         working-directory: src
         run: |
-          VERSION=$(grep -m1 '^version =' Cargo.toml | cut -d'"' -f2)
           sed -i 's/features = \["clipboard"\]/features = ["clipboard", "glow"]/' apps/notecraft/Cargo.toml
 
           python3 -c '
@@ -305,7 +286,15 @@ jobs:
               f.write(code)
           '
 
-          rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: "src"
+          prefix-key: "cross-macos-${{ matrix.arch }}"
+
+      - name: Cross-compile for macOS
+        working-directory: src
+        run: |
+          VERSION=$(grep -m1 '^version =' Cargo.toml | cut -d'"' -f2)
           cargo zigbuild --release -p notecraft --target ${{ matrix.target }}
 
           mkdir -p ../out
@@ -318,16 +307,14 @@ jobs:
 
   build-android:
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/luiscas24/craft-builder-android:latest
     env:
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
       - name: Clone and setup Android SDK
         run: |
           git clone --depth 1 https://github.com/AlienTechSoftware/notecraft.git src
-          bash src/android/ci-setup.sh
-      - uses: Swatinem/rust-cache@v2.9.3
-        with:
-          workspaces: "src"
       - name: Patch smart GPU auto-detection and build signed APK
         working-directory: src
         run: |
@@ -398,6 +385,10 @@ jobs:
             --out "../out/notecraft-android-arm64.apk" \
             "$RAW_APK"
           "$APKSIGNER" verify --verbose "../out/notecraft-android-arm64.apk"
+      - uses: Swatinem/rust-cache@v2.9.3
+        with:
+          workspaces: "src"
+          prefix-key: "android-arm64"
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
@@ -405,6 +396,8 @@ jobs:
   publish-repos:
     needs: [build-linux, build-macos, build-android]
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/luiscas24/craft-builder-publisher:latest
     permissions:
       contents: write
     steps:
@@ -418,16 +411,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
-      - name: Install repo & signing tools
-        run: |
-          set -eo pipefail
-          sudo apt-get update
-          sudo apt-get install -y dpkg-dev createrepo-c rpm gnupg openssl python3-pip openjdk-21-jre-headless jq appstream appstream-compose signify-openbsd
-          pip3 install --break-system-packages fdroidserver
-          GL_API="https://gitlab.com"
-          GL_CLI_REL="/api/v4/projects/gitlab-org%2Fcli/releases/permalink/latest"
-          URL=$(curl -fsSL "${GL_API}${GL_CLI_REL}" | jq -r '.assets.links[] | select(.name | endswith("_linux_amd64.deb")) | .direct_asset_url')
-          curl -fsSL "$URL" -o /tmp/glab.deb && sudo dpkg -i /tmp/glab.deb && rm -f /tmp/glab.deb
       - name: Import GPG key, publish to GitHub Releases & sign APT / DNF / MacPorts / F-Droid
         env:
           GH_TOKEN: ${{ github.token }}
@@ -569,8 +552,25 @@ jobs:
           TAG="notecraft-v${VERSION}"
           REL_BASE="${GH_SERVER}/${GH_REPO}/releases/download/${TAG}"
           # 2. Subir todos los binarios pesados (incluyendo los RPM ya firmados) al GitHub Release
-          gh release create "$TAG" upload_bin/* --title "NoteCraft v${VERSION}" --notes "Automated multi-architecture build with Wgpu/Glow auto-detection." || \
-          gh release upload "$TAG" upload_bin/* --clobber
+          GH_API="https://github.com"
+          GH_UPL="https://github.com"
+          REL_JSON=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "${GH_API}/repos/${GH_REPO}/releases/tags/${TAG}" || true)
+          REL_ID=$(echo "$REL_JSON" | jq -r '.id // empty')
+          if [ -z "$REL_ID" ]; then
+            REL_JSON=$(curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
+              -d "{\"tag_name\":\"${TAG}\",\"name\":\"NoteCraft v${VERSION}\",\"body\":\"Automated multi-architecture build with Wgpu/Glow auto-detection.\"}" \
+              "${GH_API}/repos/${GH_REPO}/releases")
+            REL_ID=$(echo "$REL_JSON" | jq -r '.id')
+          fi
+          for f in upload_bin/*; do
+            FNAME=$(basename "$f")
+            OLD_ASSET_ID=$(echo "$REL_JSON" | jq -r --arg n "$FNAME" '.assets[]? | select(.name == $n) | .id // empty')
+            [ -n "$OLD_ASSET_ID" ] && curl -fsSL -X DELETE -H "Authorization: Bearer $GH_TOKEN" "${GH_API}/repos/${GH_REPO}/releases/assets/${OLD_ASSET_ID}" || true
+            curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
+              --data-binary @"$f" "${GH_UPL}/repos/${GH_REPO}/releases/${REL_ID}/assets?name=${FNAME}" >/dev/null
+          done
+
+
           # 3. Build lightweight APT installer package (cartucho)
           DEB_REF=$(find upload_bin -name "*amd64.deb" | head -n1)
           REAL_DEPENDS=$(dpkg-deb -f "$DEB_REF" Depends || true)
