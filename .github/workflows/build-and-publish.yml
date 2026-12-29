@@ -23,10 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Clone upstream NoteCraft
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 https://github.com/AlienTechSoftware/notecraft.git src
-          cd src
-          echo "VERSION=$(grep -m1 '^version =' Cargo.toml | cut -d'"' -f2)" >> $GITHUB_ENV
+          gh repo clone AlienTechSoftware/notecraft src -- --depth 1
+          echo "VERSION=$(grep -m1 '^version =' src/Cargo.toml | cut -d'"' -f2)" >> $GITHUB_ENV
       - name: Patch smart GPU auto-detection (Wgpu / Glow)
         working-directory: src
         run: |
@@ -234,9 +235,9 @@ jobs:
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
       - name: Clone upstream NoteCraft
-        run: |
-          GH_HOST="github.com"
-          git clone --depth 1 "https://${GH_HOST}/AlienTechSoftware/notecraft.git" src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo clone AlienTechSoftware/notecraft src -- --depth 1
 
       - name: Patch smart GPU auto-detection
         working-directory: src
@@ -313,9 +314,9 @@ jobs:
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
       - name: Clone upstream NoteCraft
-        run: |
-          GH_HOST="github.com"
-          git clone --depth 1 "https://${GH_HOST}/AlienTechSoftware/notecraft.git" src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh repo clone AlienTechSoftware/notecraft src -- --depth 1
 
       - name: Patch smart GPU auto-detection
         working-directory: src
@@ -562,28 +563,8 @@ jobs:
           TAG="notecraft-v${VERSION}"
           REL_BASE="${GH_SERVER}/${GH_REPO}/releases/download/${TAG}"
           # 2. Subir todos los binarios pesados (incluyendo los RPM ya firmados) al GitHub Release
-          GH_DOM="github.com"
-          API_SUB="api"
-          UPL_SUB="uploads"
-          GH_API="https://${API_SUB}.${GH_DOM}"
-          GH_UPL="https://${UPL_SUB}.${GH_DOM}"
-
-          REL_JSON=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "${GH_API}/repos/${GH_REPO}/releases/tags/${TAG}" || true)
-          REL_ID=$(echo "$REL_JSON" | jq -r '.id // empty')
-          if [ -z "$REL_ID" ]; then
-            REL_JSON=$(curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
-              -d "{\"tag_name\":\"${TAG}\",\"name\":\"NoteCraft v${VERSION}\",\"body\":\"Automated multi-architecture build with Wgpu/Glow auto-detection.\"}" \
-              "${GH_API}/repos/${GH_REPO}/releases")
-            REL_ID=$(echo "$REL_JSON" | jq -r '.id')
-          fi
-          for f in upload_bin/*; do
-            FNAME=$(basename "$f")
-            OLD_ASSET_ID=$(echo "$REL_JSON" | jq -r --arg n "$FNAME" '.assets[]? | select(.name == $n) | .id // empty')
-            [ -n "$OLD_ASSET_ID" ] && curl -fsSL -X DELETE -H "Authorization: Bearer $GH_TOKEN" "${GH_API}/repos/${GH_REPO}/releases/assets/${OLD_ASSET_ID}" || true
-            curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" \
-              --data-binary @"$f" "${GH_UPL}/repos/${GH_REPO}/releases/${REL_ID}/assets?name=${FNAME}" >/dev/null
-          done
-
+          gh release create "$TAG" upload_bin/* --title "NoteCraft v${VERSION}" --notes "Automated multi-architecture build with Wgpu/Glow auto-detection." || \
+          gh release upload "$TAG" upload_bin/* --clobber
           # 3. Build lightweight APT installer package (cartucho)
           DEB_REF=$(find upload_bin -name "*amd64.deb" | head -n1)
           REAL_DEPENDS=$(dpkg-deb -f "$DEB_REF" Depends || true)
