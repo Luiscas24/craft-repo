@@ -818,14 +818,13 @@ jobs:
           sig_lines = [l.strip() for l in open("macports/ports.tar.gz.sig") if l.strip() and not l.startswith("untrusted comment:")]
           sec_raw = base64.b64decode(sec_lines[0])
           sig_raw = base64.b64decode(sig_lines[0])
-          # sig_raw = pkalg(2) + keynum(8) + sig(64); sec_raw[-32:] = pubkey(32)
           pub_raw = sig_raw[0:10] + sec_raw[-32:]
           with open("macports/craft-repo.pub", "w") as f:
               f.write("untrusted comment: craft-repo macports public key\n")
               f.write(base64.b64encode(pub_raw).decode() + "\n")
           '
           "$SIGNIFY_BIN" -V -p macports/craft-repo.pub -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
-          rm -rf /tmp/macports.sec macports/editors macports/PortIndex
+          rm -rf /tmp/macports.sec macports/editors macports/PortIndex macports/PortIndex.quick
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
