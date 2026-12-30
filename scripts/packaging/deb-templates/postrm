@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+STATE_DIR="/var/lib/notecraft-installer"
+
+if [ "$1" = "purge" ]; then
+  rm -rf "$STATE_DIR"
+fi
