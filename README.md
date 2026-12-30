@@ -72,18 +72,20 @@ sudo printf '%s\n' \
 sudo dnf install -y notecraft
 ```
 
-### 4. macOS (MacPorts) — En pruebas
+### 4. macOS (MacPorts) — *En pruebas*
 
-1. Añade el repositorio a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
+1. Importa la llave pública del repositorio y añade la fuente a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
 
 ```bash
-REPO_HOST="github.com"
-REPO_PATH="Luiscas24/craft-repo.git"
-REPO_BRANCH="macports"
-REPO_URL="git+https://${REPO_HOST}/${REPO_PATH}#${REPO_BRANCH}"
+REPO_HOST="luiscas24.github.io"
+REPO_PATH="craft-repo/macports"
+BASE_URL="https://\({REPO_HOST}/\){REPO_PATH}"
+TAR_URL="\${BASE_URL}/ports.tar.gz"
 
-grep -qxF "$REPO_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
-${REPO_URL}
+sudo mkdir -p /opt/local/share/macports/keys/base
+curl -fsSL "\${BASE_URL}/craft-repo.pub" | sudo tee /opt/local/share/macports/keys/base/craft-repo.pub > /dev/null
+grep -qxF "\$TAR_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
+\${TAR_URL}
 " /opt/local/etc/macports/sources.conf
 ```
 
