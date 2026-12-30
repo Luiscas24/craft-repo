@@ -788,7 +788,7 @@ jobs:
               f.write("\n".join(line[10:] if line.startswith("          ") else line for line in portfile.splitlines()))
           '
 
-          # Generar PortIndex en Python
+          # Generar PortIndex y PortIndex.quick en Python
           VERSION="$VERSION" GH_SERVER="$GH_SERVER" python3 -c '
           import os
           v = os.environ["VERSION"]
@@ -800,12 +800,15 @@ jobs:
               f"description {{Clean-room OneNote alternative built in Rust}} "
               f"homepage {gh}/AlienTechSoftware/notecraft"
           )
+          header = f"notecraft {len(entry) + 1}\n"
           with open("macports/PortIndex", "w") as f:
-              f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
+              f.write(header + entry + "\n")
+          with open("macports/PortIndex.quick", "w") as f:
+              f.write(f"notecraft {len(header)}\n")
           '
 
           # Empaquetar ports.tar.gz y firmar con signify
-          tar -czf macports/ports.tar.gz -C macports PortIndex editors
+          tar -czf macports/ports.tar.gz -C macports PortIndex PortIndex.quick editors
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
           SIGNIFY_BIN=$(command -v signify-openbsd || command -v signify)
           "$SIGNIFY_BIN" -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
