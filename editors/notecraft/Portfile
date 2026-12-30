@@ -1,0 +1,37 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+
+PortSystem          1.0
+
+name                notecraft
+version             0.0.45
+categories          editors
+platforms           darwin
+supported_archs     x86_64 arm64
+license             {MIT Apache-2}
+maintainers         Luiscas24
+
+description         Clean-room OneNote alternative built in Rust
+long_description    Offline-first notebook and note-taking application packaged by Luiscas24/craft-repo with automatic Wgpu/Glow rendering for legacy and modern Macs.
+homepage            https://github.com/AlienTechSoftware/notecraft
+
+master_sites        https://github.com/Luiscas24/craft-repo/releases/download/notecraft-v0.0.45/
+
+if {${configure.build_arch} eq "arm64"} {
+    distname        notecraft-${version}-macos-aarch64
+    checksums       rmd160  3f5b796942432857d338abb908ce897266083ed4 \
+          sha256  fc82cfb4074168dc225387faadf832e306759d93e5b77b71f5cbe7f0416dc4df \
+          size    59350624
+} else {
+    distname        notecraft-${version}-macos-x86_64
+    checksums       rmd160  60d50b6255c687a4470e32239f9f63f9c4fd3cfc \
+          sha256  d13e7beb2894379e3b3d5433ee3816102e3fa83249d863624352587cb77ae9a5 \
+          size    60704437
+}
+
+extract.mkdir       yes
+use_configure       no
+build               {}
+
+destroot {
+    xinstall -m 0755 ${worksrcpath}/notecraft ${destroot}${prefix}/bin/notecraft
+}
