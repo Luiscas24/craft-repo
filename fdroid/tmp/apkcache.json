@@ -2,7 +2,7 @@
   "METADATA_VERSION": 20002,
   "allow_disabled_algorithms": false,
   "notecraft-android-arm64.apk": {
-    "hash": "9034aadf7ea79609524b2bd15e289e12f65a25406bf559a86d8f88e987f99232",
+    "hash": "ca3ea55ca02e39b68e201bc9c7f973029ae3e4fd6b46b32dc30bc580174c5507",
     "hashType": "sha256",
     "uses-permission": [
       [
@@ -39,7 +39,7 @@
     ],
     "sig": "d08b3d9644b0c754f482c1c610de7a0a",
     "signer": "339b30e70ea8ec8e274234bc5d47f8d34782c017c30b56121414e0317e25e12f",
-    "size": 78551412,
+    "size": 78567796,
     "apkName": "notecraft-android-arm64.apk",
     "icon": "com.alientechsoftware.notecraft.45.png",
     "added": 1798245306.0
