@@ -737,7 +737,10 @@ jobs:
           # 6. MacPorts Portfile, Bundle .app con icono .icns & PortIndex
           python3 -c '
           import os, struct, urllib.request
-          icon_url = f"{os.environ[\"RAW_GH_HOST\"]}/{os.environ[\"UPSTREAM_REPO\"]}/{os.environ[\"BRAND_PATH\"]}/notecraft-512.png"
+          host = os.environ["RAW_GH_HOST"]
+          repo = os.environ["UPSTREAM_REPO"]
+          path = os.environ["BRAND_PATH"]
+          icon_url = f"{host}/{repo}/{path}/notecraft-512.png"
           png_data = urllib.request.urlopen(icon_url).read()
           # Apple ICNS soporta PNG crudo de 512x512 bajo el tipo ic09
           block = b"ic09" + struct.pack(">I", len(png_data) + 8) + png_data
