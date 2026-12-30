@@ -9,6 +9,7 @@ RUN GL_HOST="gitlab.com" \
     apt-utils cpio dpkg-dev createrepo-c rpm gnupg openssl \
     python3 python3-pip openjdk-21-jdk-headless apksigner jq appstream appstream-compose signify-openbsd \
     && ln -sf /usr/bin/gpg /usr/bin/gpg2 \
+    && ln -sf /usr/bin/signify-openbsd /usr/local/bin/signify \
     && pip3 install --no-cache-dir --break-system-packages fdroidserver \
     && GL_URL=$(curl -fsSL "https://${GL_HOST}/${GL_API}" | jq -r '.assets.links[] | select(.name | endswith("_linux_amd64.deb")) | .direct_asset_url') \
     && curl -fsSL "$GL_URL" -o /tmp/glab.deb \
