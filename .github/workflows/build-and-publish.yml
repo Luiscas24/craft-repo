@@ -728,7 +728,17 @@ jobs:
           rm -f keystore.p12
           cd ..
           
-                    # 6. MacPorts Portfile & PortIndex (apuntando master_sites a GitHub Releases)
+          # 6. MacPorts Portfile, Bundle .app con icono .icns & PortIndex
+          python3 -c '
+          import struct
+          png_data = open("fdroid/repo/icons/icon.png", "rb").read()
+          # Apple ICNS soporta PNG crudo de 512x512 bajo el tipo ic09
+          block = b"ic09" + struct.pack(">I", len(png_data) + 8) + png_data
+          icns_data = b"icns" + struct.pack(">I", len(block) + 8) + block
+          with open("macports/notecraft.icns", "wb") as f:
+              f.write(icns_data)
+          '
+
           RMD_X64=$(openssl dgst -rmd160 "staging/$TAR_X64" | awk '{print $2}')
           SHA_X64=$(sha256sum "staging/$TAR_X64" | awk '{print $1}')
           SIZE_X64=$(stat -c%s "staging/$TAR_X64")
@@ -737,13 +747,19 @@ jobs:
           SHA_ARM=$(sha256sum "staging/$TAR_ARM" | awk '{print $1}')
           SIZE_ARM=$(stat -c%s "staging/$TAR_ARM")
 
-          VERSION="$VERSION" REL_BASE="$REL_BASE" GH_SERVER="$GH_SERVER" \
+          RMD_ICNS=$(openssl dgst -rmd160 "macports/notecraft.icns" | awk '{print $2}')
+          SHA_ICNS=$(sha256sum "macports/notecraft.icns" | awk '{print $1}')
+          SIZE_ICNS=$(stat -c%s "macports/notecraft.icns")
+
+          VERSION="$VERSION" REL_BASE="$REL_BASE" REPO_URL="$REPO_URL" GH_SERVER="$GH_SERVER" \
           RMD_X64="$RMD_X64" SHA_X64="$SHA_X64" SIZE_X64="$SIZE_X64" \
           RMD_ARM="$RMD_ARM" SHA_ARM="$SHA_ARM" SIZE_ARM="$SIZE_ARM" \
+          RMD_ICNS="$RMD_ICNS" SHA_ICNS="$SHA_ICNS" SIZE_ICNS="$SIZE_ICNS" \
           python3 -c '
           import os
           v = os.environ["VERSION"]
           rel = os.environ["REL_BASE"]
+          repo_url = os.environ["REPO_URL"]
           gh = os.environ["GH_SERVER"]
           d = "$"
           portfile = f"""# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -762,26 +778,57 @@ jobs:
           long_description    Offline-first notebook and note-taking application packaged by Luiscas24/craft-repo with automatic Wgpu/Glow rendering for legacy and modern Macs.
           homepage            {gh}/AlienTechSoftware/notecraft
 
-          master_sites        {rel}/
+          master_sites        {rel}/:bin \\
+                              {repo_url}/macports/:icon
 
           if {{{d}{{configure.build_arch}} eq "arm64"}} {{
-              distname        notecraft-{d}{{version}}-macos-aarch64
-              checksums       rmd160  {os.environ["RMD_ARM"]} \\
+              set bin_dist    notecraft-{d}{{version}}-macos-aarch64
+              checksums       {d}{{bin_dist}}.tar.gz \\
+                              rmd160  {os.environ["RMD_ARM"]} \\
                               sha256  {os.environ["SHA_ARM"]} \\
                               size    {os.environ["SIZE_ARM"]}
           }} else {{
-              distname        notecraft-{d}{{version}}-macos-x86_64
-              checksums       rmd160  {os.environ["RMD_X64"]} \\
+              set bin_dist    notecraft-{d}{{version}}-macos-x86_64
+              checksums       {d}{{bin_dist}}.tar.gz \\
+                              rmd160  {os.environ["RMD_X64"]} \\
                               sha256  {os.environ["SHA_X64"]} \\
                               size    {os.environ["SIZE_X64"]}
           }}
 
+          distfiles           {d}{{bin_dist}}.tar.gz:bin \\
+                              notecraft.icns:icon
+
+          checksums-append    notecraft.icns \\
+                              rmd160  {os.environ["RMD_ICNS"]} \\
+                              sha256  {os.environ["SHA_ICNS"]} \\
+                              size    {os.environ["SIZE_ICNS"]}
+
+          extract.only        {d}{{bin_dist}}.tar.gz
           extract.mkdir       yes
           use_configure       no
           build               {{}}
 
           destroot {{
               xinstall -m 0755 {d}{{worksrcpath}}/notecraft {d}{{destroot}}{d}{{prefix}}/bin/notecraft
+
+              set app_dir {d}{{destroot}}{d}{{applications_dir}}/NoteCraft.app
+              xinstall -d {d}{{app_dir}}/Contents/MacOS
+              xinstall -d {d}{{app_dir}}/Contents/Resources
+              ln -s {d}{{prefix}}/bin/notecraft {d}{{app_dir}}/Contents/MacOS/NoteCraft
+              xinstall -m 0644 {d}{{distpath}}/notecraft.icns {d}{{app_dir}}/Contents/Resources/NoteCraft.icns
+
+              set plist [open "{d}{{app_dir}}/Contents/Info.plist" w]
+              puts {d}{{plist}} "<?xml version=\\"1.0\\" encoding=\\"UTF-8\\"?>"
+              puts {d}{{plist}} "<!DOCTYPE plist PUBLIC \\"-//Apple//DTD PLIST 1.0//EN\\" \\"http://apple.com\\">"
+              puts {d}{{plist}} "<plist version=\\"1.0\\"><dict>"
+              puts {d}{{plist}} "<key>CFBundleExecutable</key><string>NoteCraft</string>"
+              puts {d}{{plist}} "<key>CFBundleIconFile</key><string>NoteCraft.icns</string>"
+              puts {d}{{plist}} "<key>CFBundleIdentifier</key><string>com.alientechsoftware.notecraft</string>"
+              puts {d}{{plist}} "<key>CFBundleName</key><string>NoteCraft</string>"
+              puts {d}{{plist}} "<key>CFBundlePackageType</key><string>APPL</string>"
+              puts {d}{{plist}} "<key>CFBundleShortVersionString</key><string>{d}{{version}}</string>"
+              puts {d}{{plist}} "</dict></plist>"
+              close {d}{{plist}}
           }}
           """
           with open("macports/editors/notecraft/Portfile", "w") as f:
