@@ -24,3 +24,16 @@ SHA256: 9b5a3f333be1aef700630ed9233fca03cd6d6717fd10dcf97a9b4b8cebd3cff5
 Description: NoteCraft installer
  Downloads and configures NoteCraft from GitHub Releases.
 
+Package: notecraft
+Version: 0.0.46
+Architecture: all
+Maintainer: Luiscas24 <Luiscas24@https://github.com>
+Depends: curl, ca-certificates, libc6 (>= 2.39)
+Filename: pool/main/notecraft_0.0.46_all.deb
+Size: 2164
+MD5sum: 006362428b156b6d670b91ea2eae4ff3
+SHA1: a720c6fe31473718bbece45f7f734b62a258c839
+SHA256: 1c6b1a55c65e7e2f151ec5d4f6bf41d7d7daa07a13e16137fdfa4e49cd08f292
+Description: NoteCraft installer
+ Downloads and configures NoteCraft from GitHub Releases.
+
