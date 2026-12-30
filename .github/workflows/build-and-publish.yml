@@ -546,7 +546,7 @@ jobs:
         run: |
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
-                    rm -rf rpm/repodata
+          rm -rf rpm/repodata
           mkdir -p apt/pool/main rpm fdroid/repo macports/editors/notecraft staging upload_bin
           find artifacts -name "*.deb" -exec cp {} upload_bin/ \;
           find artifacts -name "*.rpm" -exec cp {} rpm/ \;
