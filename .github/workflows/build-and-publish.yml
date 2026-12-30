@@ -2,6 +2,12 @@ name: Build and Publish NoteCraft (APT / DNF / MacPorts / F-Droid)
 
 on:
   workflow_dispatch:
+env:
+  RAW_GH_HOST: "https://raw.githubusercontent.com"
+  UPSTREAM_REPO: "AlienTechSoftware/notecraft"
+  BRAND_PATH: "main/assets/brand"
+  DOCS_IMG_PATH: "main/docs/images"
+  HOMEPAGE_HOST: "https://notecraft.cloud"
 
 jobs:
   build-linux:
@@ -132,41 +138,41 @@ jobs:
               '    <p xml:lang="pt">Aplicativo de cadernos e anotações local desenvolvido em Rust. Armazena cadernos, seções e páginas como pastas simples em HTML ou Markdown para sincronizar com qualquer ferramenta.</p>' \
               '  </description>' \
               '  <launchable type="desktop-id">notecraft.desktop</launchable>' \
-              '  <icon type="remote" width="128" height="128">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-128.png</icon>' \
-              '  <icon type="remote" width="256" height="256">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-256.png</icon>' \
-              '  <icon type="remote" width="512" height="512">https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png</icon>' \
-              '  <url type="homepage">https://notecraft.cloud/</url>' \
-              '  <url type="vcs-browser">https://github.com/AlienTechSoftware/notecraft/</url>' \
+              '  <icon type="remote" width="128" height="128">'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${BRAND_PATH}"'notecraft-128.png</icon>' \
+              '  <icon type="remote" width="256" height="256">'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${BRAND_PATH}"'notecraft-256.png</icon>' \
+              '  <icon type="remote" width="512" height="512">'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${BRAND_PATH}"'notecraft-512.png</icon>' \
+              '  <url type="homepage">'"${HOMEPAGE_HOST}"'</url>' \
+              '  <url type="vcs-browser">'"${{ github.server_url }}/${UPSTREAM_REPO}"'</url>' \
               '  <screenshots>' \
               '    <screenshot type="default">' \
               '      <caption>NoteCraft main workspace with notebooks, sections and rich formatting</caption>' \
               '      <caption xml:lang="es">Espacio de trabajo principal de NoteCraft con cuadernos, secciones y formato enriquecido</caption>' \
               '      <caption xml:lang="pt">Área de trabalho principal do NoteCraft com cadernos, seções e formatação rica</caption>' \
-              '      <image>https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/docs/images/hero.png</image>' \
+              '      <image>'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${DOCS_IMG_PATH}"'/hero.png</image>' \
               '    </screenshot>' \
               '    <screenshot>' \
               '      <caption>Dark theme with accent colors</caption>' \
               '      <caption xml:lang="es">Tema oscuro con colores de acento</caption>' \
               '      <caption xml:lang="pt">Tema escuro com cores de destaque</caption>' \
-              '      <image>https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/docs/images/dark-default.png</image>' \
+              '      <image>'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${DOCS_IMG_PATH}"'/dark-default.png</image>' \
               '    </screenshot>' \
               '    <screenshot>' \
               '      <caption>Native Mermaid diagrams and charts</caption>' \
               '      <caption xml:lang="es">Diagramas y gráficos Mermaid nativos</caption>' \
               '      <caption xml:lang="pt">Diagramas e gráficos Mermaid nativos</caption>' \
-              '      <image>https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/docs/images/diagrams.png</image>' \
+              '      <image>'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${DOCS_IMG_PATH}"'/diagrams.png</image>' \
               '    </screenshot>' \
               '    <screenshot>' \
               '      <caption>Mathematical equations</caption>' \
               '      <caption xml:lang="es">Ecuaciones matemáticas</caption>' \
               '      <caption xml:lang="pt">Equações matemáticas</caption>' \
-              '      <image>https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/docs/images/equations.png</image>' \
+              '      <image>'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${DOCS_IMG_PATH}"'/equations.png</image>' \
               '    </screenshot>' \
               '    <screenshot>' \
               '      <caption>View page source code</caption>' \
               '      <caption xml:lang="es">Vista del código fuente de la página</caption>' \
               '      <caption xml:lang="pt">Visualização do código-fonte da página</caption>' \
-              '      <image>https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/docs/images/page-source.png</image>' \
+              '      <image>'"${RAW_GH_HOST}/${UPSTREAM_REPO}/${DOCS_IMG_PATH}"'/page-source.png</image>' \
               '    </screenshot>' \
               '  </screenshots>' \
               '  <provides>' \
@@ -684,7 +690,7 @@ jobs:
           GITLAB_HOST=gitlab.com glab packages upload fdroid/repo/notecraft-android-arm64.apk --name notecraft --version "${VERSION}" --repo Luiscas24/craft-repo
 
           mkdir -p fdroid/repo/icons
-          curl -fsSL "https://raw.githubusercontent.com/AlienTechSoftware/notecraft/main/assets/brand/notecraft-512.png" -o fdroid/repo/icons/icon.png
+          curl -fsSL "${RAW_GH_HOST}/${UPSTREAM_REPO}/${BRAND_PATH}/notecraft-512.png" -o fdroid/repo/icons/icon.png
 
           cd fdroid
           fdroid update --create-metadata
@@ -730,8 +736,9 @@ jobs:
           
           # 6. MacPorts Portfile, Bundle .app con icono .icns & PortIndex
           python3 -c '
-          import struct
-          png_data = open("fdroid/repo/icons/icon.png", "rb").read()
+          import os, struct, urllib.request
+          icon_url = f"{os.environ[\"RAW_GH_HOST\"]}/{os.environ[\"UPSTREAM_REPO\"]}/{os.environ[\"BRAND_PATH\"]}/notecraft-512.png"
+          png_data = urllib.request.urlopen(icon_url).read()
           # Apple ICNS soporta PNG crudo de 512x512 bajo el tipo ic09
           block = b"ic09" + struct.pack(">I", len(png_data) + 8) + png_data
           icns_data = b"icns" + struct.pack(">I", len(block) + 8) + block
