@@ -803,17 +803,21 @@ jobs:
               f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
           '
 
-          # Publicar árbol completo de MacPorts (editors + PortIndex) en la rama 'macports'
-          mkdir -p /tmp/macports_tree
-          cp -r macports/* /tmp/macports_tree/
-          git checkout --orphan macports
-          git rm -rf .
-          cp -r /tmp/macports_tree/* .
-          git add .
-          git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
-          git push --force origin macports
-          git checkout -f gh-pages
-          rm -rf macports /tmp/macports_tree
+          # Publicar árbol completo de MacPorts en un directorio aislado (sin tocar el workspace de gh-pages)
+          rm -rf /tmp/macports_repo
+          mkdir -p /tmp/macports_repo
+          cp -r macports/* /tmp/macports_repo/
+          (
+            cd /tmp/macports_repo
+            git init -b macports
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@https://github.com"
+            git add .
+            git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
+            git remote add origin "https://x-access-token:${GH_TOKEN}@https://github.com{GH_REPO}.git"
+            git push --force origin macports
+          )
+          rm -rf macports /tmp/macports_repo
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
