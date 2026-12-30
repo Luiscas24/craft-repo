@@ -424,13 +424,14 @@ jobs:
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - uses: actions/checkout@v7
         with:
-          ref: gh-pages
-      - uses: actions/checkout@v7
-        with:
           ref: main
-          path: ../ci-scripts
+          path: .ci-scripts
           sparse-checkout: |
             scripts
+      - name: Move CI scripts outside gh-pages workspace
+        run: |
+          rm -rf /tmp/ci-scripts
+          mv .ci-scripts /tmp/ci-scripts
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
@@ -744,7 +745,7 @@ jobs:
           VERSION="$VERSION" REL_BASE="$REL_BASE" REPO_URL="$REPO_URL" \
           TAR_X64="$TAR_X64" TAR_ARM="$TAR_ARM" \
           MACPORTS_SIGNIFY_SEC="$MACPORTS_SIGNIFY_SEC" \
-          python3 ../ci-scripts/scripts/repos/publish_macports.py
+          python3 /tmp/ci-scripts/scripts/repos/publish_macports.py
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
