@@ -432,6 +432,9 @@ jobs:
         run: |
           rm -rf /tmp/ci-scripts
           mv .ci-scripts /tmp/ci-scripts
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
