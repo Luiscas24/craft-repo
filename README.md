@@ -80,11 +80,11 @@ sudo dnf install -y notecraft
 REPO_HOST="luiscas24.github.io"
 REPO_PATH="craft-repo/macports"
 BASE_URL="https://${REPO_HOST}/${REPO_PATH}"
-PUB_PATH="/opt/local/share/macports/craft-repo.pem"
+PUB_PATH="/opt/local/share/macports/keys/ports/craft-repo.pub"
 TAR_URL="${BASE_URL}/ports.tar.gz"
 
-curl -fsSL "${BASE_URL}/craft-repo.pem" | sudo tee "$PUB_PATH" > /dev/null
-grep -qxF "$PUB_PATH" /opt/local/etc/macports/pubkeys.conf || echo "$PUB_PATH" | sudo tee -a /opt/local/etc/macports/pubkeys.conf > /dev/null
+sudo mkdir -p /opt/local/share/macports/keys/ports
+curl -fsSL "${BASE_URL}/craft-repo.pub" | sudo tee "$PUB_PATH" > /dev/null
 grep -qxF "$TAR_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
 ${TAR_URL}
 " /opt/local/etc/macports/sources.conf
