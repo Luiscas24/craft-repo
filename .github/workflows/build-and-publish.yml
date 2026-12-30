@@ -727,6 +727,7 @@ jobs:
           '
           rm -f keystore.p12
           cd ..
+          
           # 6. MacPorts Portfile & PortIndex (apuntando master_sites a GitHub Releases)
           RMD_X64=$(openssl dgst -rmd160 "staging/$TAR_X64" | awk '{print $2}')
           SHA_X64=$(sha256sum "staging/$TAR_X64" | awk '{print $1}')
@@ -803,22 +804,20 @@ jobs:
               f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
           '
 
-          # Publicar árbol completo de MacPorts en un directorio aislado (sin tocar el workspace de gh-pages)
-          rm -rf /tmp/macports_repo
-          mkdir -p /tmp/macports_repo
-          cp -r macports/* /tmp/macports_repo/
-          (
-            cd /tmp/macports_repo
-            git init --object-format=sha256 -b macports
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@https://github.com"
-            git add .
-            git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
-            HOST="${GH_SERVER#https://}"
-            git remote add origin "https://x-access-token:${GH_TOKEN}@${HOST}/${GH_REPO}.git"
-            git push --force origin macports
-          )
-          rm -rf macports /tmp/macports_repo
+          # Empaquetar y firmar ports.tar.gz en gh-pages/macports/ (sin rama Git ni clonado)
+          tar -czf macports/ports.tar.gz -C macports PortIndex editors
+          printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
+          signify -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
+          python3 -c '
+          import base64
+          lines = [l.strip() for l in open("/tmp/macports.sec") if l.strip() and not l.startswith("untrusted comment:")]
+          raw = base64.b64decode(lines[0])
+          pub_raw = b"Ed" + raw[2:10] + raw[-32:]
+          with open("macports/craft-repo.pub", "w") as f:
+              f.write("untrusted comment: craft-repo macports public key\n")
+              f.write(base64.b64encode(pub_raw).decode() + "\n")
+          '
+          rm -rf /tmp/macports.sec macports/editors macports/PortIndex
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
