@@ -788,7 +788,9 @@ jobs:
               f.write("\n".join(line[10:] if line.startswith("          ") else line for line in portfile.splitlines()))
           '
 
-          # Generar PortIndex y PortIndex.quick en Python
+          # Generar PortIndex y PortIndex.quick en Python dentro de macports/ports/
+          mkdir -p macports/ports
+          mv macports/editors macports/ports/
           VERSION="$VERSION" GH_SERVER="$GH_SERVER" python3 -c '
           import os
           v = os.environ["VERSION"]
@@ -801,14 +803,14 @@ jobs:
               f"homepage {gh}/AlienTechSoftware/notecraft"
           )
           header = f"notecraft {len(entry) + 1}\n"
-          with open("macports/PortIndex", "w") as f:
+          with open("macports/ports/PortIndex", "w") as f:
               f.write(header + entry + "\n")
-          with open("macports/PortIndex.quick", "w") as f:
+          with open("macports/ports/PortIndex.quick", "w") as f:
               f.write(f"notecraft {len(header)}\n")
           '
 
-          # Empaquetar ports.tar.gz y firmar con signify
-          tar -czf macports/ports.tar.gz -C macports PortIndex PortIndex.quick editors
+          # Empaquetar ports.tar.gz (con raíz ports/) y firmar con signify
+          tar -czf macports/ports.tar.gz -C macports ports
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
           SIGNIFY_BIN=$(command -v signify-openbsd || command -v signify)
           "$SIGNIFY_BIN" -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
@@ -824,7 +826,7 @@ jobs:
               f.write(base64.b64encode(pub_raw).decode() + "\n")
           '
           "$SIGNIFY_BIN" -V -p macports/craft-repo.pub -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
-          rm -rf /tmp/macports.sec macports/editors macports/PortIndex macports/PortIndex.quick
+          rm -rf /tmp/macports.sec macports/ports
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
