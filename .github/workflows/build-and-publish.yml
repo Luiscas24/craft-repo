@@ -806,6 +806,9 @@ jobs:
 
           # Empaquetar ports.tar.gz y firmar con signify
           tar -czf macports/ports.tar.gz -C macports PortIndex editors
+
+          # Empaquetar ports.tar.gz y firmar con signify
+          tar -czf macports/ports.tar.gz -C macports PortIndex editors
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
           SIGNIFY_BIN=$(command -v signify-openbsd || command -v signify)
           "$SIGNIFY_BIN" -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
