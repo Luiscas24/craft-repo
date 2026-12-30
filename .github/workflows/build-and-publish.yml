@@ -813,7 +813,9 @@ jobs:
           import base64
           lines = [l.strip() for l in open("/tmp/macports.sec") if l.strip() and not l.startswith("untrusted comment:")]
           raw = base64.b64decode(lines[0])
-          pub_raw = b"Ed" + raw[2:10] + raw[-32:]
+          # Estructura signify ENCSECRETKEY (104 bytes):
+          # pkalg(2) + kdfalg(2) + kdfrounds(4) + salt(16) + checksum(8) + keynum(8) + seckey(64)
+          pub_raw = raw[0:2] + raw[32:40] + raw[-32:]
           with open("macports/craft-repo.pub", "w") as f:
               f.write("untrusted comment: craft-repo macports public key\n")
               f.write(base64.b64encode(pub_raw).decode() + "\n")
