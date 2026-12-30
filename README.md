@@ -8,12 +8,14 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 
 ## Estado actual y matriz de pruebas
 
-| Plataforma / Gestor | Estado | Hardware de referencia probado | Notas técnicas |
+| Plataforma / Gestor | Estado | Hardware / entorno de referencia probado | Notas técnicas |
 | :--- | :--- | :--- | :--- |
-| **Android (F-Droid)** | **Probado y operativo** | **Lenovo Tab M10 Plus** (MediaTek Helio P22 / PowerVR GE8320) | Índice firmado (`index-v1` + `index-v2`), descarga directa `HTTP 200` y cambio automático a **Glow (OpenGL ES)**. |
-| **Linux (APT / `.deb`)** | **Probado y operativo (`x86_64`)** | **MacBook Pro A1278 (Mid 2012)** — Linux Mint (Intel HD Graphics 4000) | Paquete instalador firmado con GPG, verificación `SHA256`, `.desktop` e íconos (`32–512px`) y aceleración por GPU vía **Wgpu (OpenGL)** con respaldo **Glow** (`arm64` publicado, pendiente de prueba). |
-| **macOS (MacPorts)** | **En pruebas** | **MacBook Pro A1278 (Mid 2012)** — macOS Ventura (OCLP) | Compilación cruzada con Zig (`x86_64` y `arm64`), `PortIndex` firmado con GPG y soporte **Glow**. |
-| **Linux (DNF / `.rpm`)** | **Publicado (sin prueba física)** | Pendiente de validación en Fedora / RHEL / openSUSE | Metadatos `repomd.xml.asc` firmados con GPG. |
+| **Android (F-Droid)** | **Probado y operativo (`arm64`)** | **Lenovo Tab M10 Plus** — Android 10.0 (MediaTek Helio P22 / PowerVR GE8320) | Índice firmado (`index-v1` + `index-v2`), descarga directa `HTTP 200` desde GitLab y cambio automático a **Glow (OpenGL ES)**. |
+| **Linux (APT / `.deb`)** | **Probado y operativo (`x86_64`)** | **MacBook Pro A1279 (2012)** — Linux Mint 27 Cinnamon (Intel HD Graphics 4000) | Paquete instalador firmado con GPG, verificación `SHA256`, `.desktop` e íconos (`32–512px`) y aceleración por GPU vía **Wgpu** con respaldo **Glow** (`arm64` publicado, pendiente de prueba). |
+| **Linux (DNF / `.rpm`)** | **Probado y operativo (`x86_64`)** | **VM QEMU sobre MacBook Pro A1279 (2012)** — Fedora Cinnamon 45 | Paquetes `.rpm` y metadatos `repomd.xml.asc` firmados con GPG, entrega directa `HTTP 200` desde GitLab (`aarch64` publicado, pendiente de prueba). |
+| **macOS (MacPorts)** | **Probado y operativo (`x86_64`)** | **MacBook Pro A1279 (2012)** — macOS Ventura (OCLP) | Compilación cruzada con Zig (`x86_64` y `arm64`), índice `ports.tar.gz` firmado con **`signify`**, bundle `NoteCraft.app` con ícono `.icns` en Launchpad y renderizado **Glow**. |
+
+> **Nota sobre tiendas gráficas en Linux:** La instalación y actualización mediante terminal (`apt` y `dnf`) son 100 % estables. La integración visual en tiendas gráficas (GNOME Software / Ubuntu Software) vía AppStream se encuentra actualmente en fase experimental; se recomienda utilizar la terminal.
 
 ---
 
@@ -22,6 +24,7 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 * **Disponible ahora:**
   * **NoteCraft**: Alternativa libre y *offline-first* a OneNote, basada en carpetas y archivos locales (HTML y CommonMark).
 * **Próximas incorporaciones planificadas:**
+  * **PubCraft** (maquetación y publicaciones)
   * **MailCraft** (cliente de correo)
   * **WordCraft** (procesador de textos)
   * **GridCraft** (hojas de cálculo)
@@ -41,8 +44,8 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
    ```text
    https://luiscas24.github.io/craft-repo/fdroid/repo
    ```
-<img src="https://luiscas24.github.io/craft-repo/fdroid/repo/index.png" width="30%" alt="QR de CraftRepo">
-4. Sincroniza el catálogo, busca <strong>NoteCraft</strong> y pulsa <strong>Instalar</strong>.
+   <img src="https://luiscas24.github.io/craft-repo/fdroid/repo/index.png" width="30%" alt="QR de CraftRepo">
+4. Sincroniza el catálogo, busca **NoteCraft** y pulsa **Instalar**.
 
 ### 2. Debian / Ubuntu / Linux Mint (APT) — *Probado en `x86_64` en Linux Mint 27 Cinnamon en un A1279 de 2012, a la espera de pruebas en ARM*
 
@@ -55,7 +58,7 @@ sudo apt update
 sudo apt install notecraft
 ```
 
-### 3. Fedora / RHEL / openSUSE (DNF / YUM) — *Probado en `x86_64` en Fedora Cinnamon 45 en un A1279 de 2012, a la espera de pruebas en ARM*
+### 3. Fedora / RHEL / openSUSE (DNF / YUM) — *Probado en `x86_64` en Fedora Cinnamon 45 (VM QEMU sobre un A1279 de 2012), a la espera de pruebas en ARM*
 
 ```bash
 REPO_HOST="luiscas24.github.io"
@@ -63,30 +66,30 @@ REPO_PATH="craft-repo"
 sudo printf '%s\n' \
   '[craft-repo]' \
   'name=CraftRepo' \
-  "baseurl=https://${REPO_HOST}/${REPO_PATH}/rpm" \
+  "baseurl=https://\({REPO_HOST}/\){REPO_PATH}/rpm" \
   'enabled=1' \
   'gpgcheck=1' \
   'repo_gpgcheck=1' \
-  "gpgkey=https://${REPO_HOST}/${REPO_PATH}/apt/KEY.gpg" \
+  "gpgkey=https://\({REPO_HOST}/\){REPO_PATH}/apt/KEY.gpg" \
   | sudo tee /etc/yum.repos.d/craft-repo.repo > /dev/null
 sudo dnf install -y notecraft
 ```
 
-### 4. macOS (MacPorts) — *Probado en Mac OS Ventura con OCLP en un A1279 de 2012*
+### 4. macOS (MacPorts) — *Probado en macOS Ventura con OCLP en un A1279 de 2012*
 
 1. Importa la llave pública del repositorio y añade la fuente a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
 
 ```bash
 REPO_HOST="luiscas24.github.io"
 REPO_PATH="craft-repo/macports"
-BASE_URL="https://${REPO_HOST}/${REPO_PATH}"
+BASE_URL="https://\({REPO_HOST}/\){REPO_PATH}"
 PUB_PATH="/opt/local/share/macports/keys/ports/craft-repo.pub"
-TAR_URL="${BASE_URL}/ports.tar.gz"
+TAR_URL="\${BASE_URL}/ports.tar.gz"
 
 sudo mkdir -p /opt/local/share/macports/keys/ports
-curl -fsSL "${BASE_URL}/craft-repo.pub" | sudo tee "$PUB_PATH" > /dev/null
-grep -qxF "$TAR_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
-${TAR_URL}
+curl -fsSL "\${BASE_URL}/craft-repo.pub" | sudo tee "\$PUB_PATH" > /dev/null
+grep -qxF "\$TAR_URL" /opt/local/etc/macports/sources.conf || sudo sed -i '' "/^rsync:\/\/.*\[default\]/i\\
+\${TAR_URL}
 " /opt/local/etc/macports/sources.conf
 ```
 
@@ -103,10 +106,9 @@ sudo port install notecraft
 
 ## Arquitectura del repositorio
 
-* **GitHub Pages (`gh-pages`)**: Aloja los metadatos firmados (`InRelease`, `repomd.xml.asc`, `PortIndex.asc`, `index-v1.jar`, `index-v2.json`) y el índice navegable estilo Debian FTP.
-* **GitHub Releases**: Aloja los paquetes binarios de escritorio (`.deb` completos por arquitectura, `.rpm`, `.tar.gz`). En APT, el repositorio sirve un paquete instalador ligero (`_all.deb`) firmado con GPG que descarga el binario correspondiente, verifica su suma `SHA256` y gestiona respaldos y limpieza automática.
-* **GitLab Package Registry**: Sirve los paquetes `.apk` mediante descarga directa `HTTP/2 200 OK` sin redirecciones `302` para total compatibilidad con el cliente F-Droid.
-
+* **GitHub Pages (`gh-pages`)**: Aloja los metadatos firmados (`InRelease`, `repomd.xml.asc`, `ports.tar.gz.sig`, `index-v1.jar`, `index-v2.json`) y el índice navegable estilo Debian FTP.
+* **GitHub Releases**: Aloja los paquetes binarios de escritorio (`.deb` completos por arquitectura y `.tar.gz` para macOS). En APT, el repositorio sirve un paquete instalador ligero (`_all.deb`) firmado con GPG que descarga el binario correspondiente, verifica su suma `SHA256` y gestiona respaldos y limpieza automática.
+* **GitLab Package Registry**: Sirve los paquetes `.rpm` y `.apk` mediante descarga directa `HTTP/2 200 OK` sin redirecciones `302` para total compatibilidad con DNF y el cliente F-Droid.
 
 ---
 
