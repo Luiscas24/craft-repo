@@ -804,22 +804,24 @@ jobs:
               f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
           '
 
-          # Empaquetar ports.tar.gz y firmar con signify (formato oficial MacPorts ports tree)
+          # Empaquetar ports.tar.gz y firmar con signify
           tar -czf macports/ports.tar.gz -C macports PortIndex editors
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
           SIGNIFY_BIN=$(command -v signify-openbsd || command -v signify)
           "$SIGNIFY_BIN" -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
           python3 -c '
           import base64
-          lines = [l.strip() for l in open("/tmp/macports.sec") if l.strip() and not l.startswith("untrusted comment:")]
-          raw = base64.b64decode(lines[0])
-          # Estructura signify ENCSECRETKEY (104 bytes):
-          # pkalg(2) + kdfalg(2) + kdfrounds(4) + salt(16) + checksum(8) + keynum(8) + seckey(64)
-          pub_raw = raw[0:2] + raw[32:40] + raw[-32:]
+          sec_lines = [l.strip() for l in open("/tmp/macports.sec") if l.strip() and not l.startswith("untrusted comment:")]
+          sig_lines = [l.strip() for l in open("macports/ports.tar.gz.sig") if l.strip() and not l.startswith("untrusted comment:")]
+          sec_raw = base64.b64decode(sec_lines[0])
+          sig_raw = base64.b64decode(sig_lines[0])
+          # sig_raw = pkalg(2) + keynum(8) + sig(64); sec_raw[-32:] = pubkey(32)
+          pub_raw = sig_raw[0:10] + sec_raw[-32:]
           with open("macports/craft-repo.pub", "w") as f:
               f.write("untrusted comment: craft-repo macports public key\n")
               f.write(base64.b64encode(pub_raw).decode() + "\n")
           '
+          "$SIGNIFY_BIN" -V -p macports/craft-repo.pub -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
           rm -rf /tmp/macports.sec macports/editors macports/PortIndex
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
