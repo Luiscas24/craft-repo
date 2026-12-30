@@ -17,10 +17,10 @@ Architecture: all
 Maintainer: Luiscas24 <Luiscas24@https://github.com>
 Depends: curl, ca-certificates, libc6 (>= 2.39)
 Filename: pool/main/notecraft_0.0.45_all.deb
-Size: 2162
-MD5sum: 33157fbbf987228c76efb0e896ba8524
-SHA1: 76f6206ef699a440a81aea66697dee2b24ae911a
-SHA256: b2d834fcefe4309bf2e7f2941df36a12afe7b912f21d660c24d0a8f8dcb73f56
+Size: 2170
+MD5sum: f76eb73dd22df8cfa1bdcd699ddef4a7
+SHA1: d2ac59e692ea04a91c49f070a11ad5eda11b381a
+SHA256: d4e310cee5445bddf9295b08d5dfbd80bc2652096edc85b2b6632d3feab8970c
 Description: NoteCraft installer
  Downloads and configures NoteCraft from GitHub Releases.
 
