@@ -804,13 +804,14 @@ jobs:
               f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
           '
 
-          # Empaquetar ports.tar.gz y firmar con OpenSSL RIPEMD-160 (formato oficial MacPorts)
+          # Empaquetar ports.tar.gz y firmar con OpenSSL RIPEMD-160 generando .sig (formato MacPorts 2.10+)
           tar -czf macports/ports.tar.gz -C macports PortIndex editors
           printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports_priv.pem
           openssl rsa -in /tmp/macports_priv.pem -pubout -out macports/craft-repo.pem
-          openssl dgst -provider legacy -provider default -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.rmd160 macports/ports.tar.gz 2>/dev/null || \
-          openssl dgst -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.rmd160 macports/ports.tar.gz
+          openssl dgst -provider legacy -provider default -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.sig macports/ports.tar.gz 2>/dev/null || \
+          openssl dgst -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.sig macports/ports.tar.gz
           rm -rf /tmp/macports_priv.pem macports/editors macports/PortIndex
+
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
