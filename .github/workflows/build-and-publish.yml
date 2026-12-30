@@ -787,16 +787,33 @@ jobs:
               f.write("\n".join(line[10:] if line.startswith("          ") else line for line in portfile.splitlines()))
           '
 
-          # Publicar árbol plano de MacPorts directamente en la rama 'macports' (cero caché CDN)
-          cp -r macports/editors /tmp/macports_editors
+          # Generar PortIndex en Python (sin modificar el contenedor Docker)
+          VERSION="$VERSION" GH_SERVER="$GH_SERVER" python3 -c '
+          import os
+          v = os.environ["VERSION"]
+          gh = os.environ["GH_SERVER"]
+          entry = (
+              f"portdir editors/notecraft name notecraft version {v} "
+              f"categories editors platforms darwin maintainers Luiscas24 "
+              f"license {{MIT Apache-2}} "
+              f"description {{Clean-room OneNote alternative built in Rust}} "
+              f"homepage {gh}/AlienTechSoftware/notecraft"
+          )
+          with open("macports/PortIndex", "w") as f:
+              f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
+          '
+
+          # Publicar árbol completo de MacPorts (editors + PortIndex) en la rama 'macports'
+          mkdir -p /tmp/macports_tree
+          cp -r macports/* /tmp/macports_tree/
           git checkout --orphan macports
           git rm -rf .
-          cp -r /tmp/macports_editors editors
-          git add editors
+          cp -r /tmp/macports_tree/* .
+          git add .
           git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
           git push --force origin macports
           git checkout -f gh-pages
-          rm -rf editors /tmp/macports_editors
+          rm -rf macports /tmp/macports_tree
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
