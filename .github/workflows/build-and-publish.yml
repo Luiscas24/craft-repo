@@ -546,7 +546,7 @@ jobs:
         run: |
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
-          rm -rf rpm/repodata
+          rm -rf rpm/repodata macports
           mkdir -p apt/pool/main rpm fdroid/repo macports/editors/notecraft staging upload_bin
           find artifacts -name "*.deb" -exec cp {} upload_bin/ \;
           find artifacts -name "*.rpm" -exec cp {} rpm/ \;
@@ -814,7 +814,8 @@ jobs:
             git config user.email "41898282+github-actions[bot]@https://github.com"
             git add .
             git commit -m "chore(macports): actualizar port notecraft v${VERSION}"
-            git remote add origin "https://x-access-token:${GH_TOKEN}@https://github.com{GH_REPO}.git"
+            HOST="${GH_SERVER#https://}"
+            git remote add origin "https://x-access-token:${GH_TOKEN}@${HOST}/${GH_REPO}.git"
             git push --force origin macports
           )
           rm -rf macports /tmp/macports_repo
