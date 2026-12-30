@@ -47,6 +47,8 @@ Automated, cryptographically signed cross-platform repository for distributing t
    <img src="https://luiscas24.github.io/craft-repo/fdroid/repo/index.png" width="30%" alt="CraftRepo QR Code">
 4. Refresh the catalog, search for **NoteCraft**, and tap **Install**.
 
+*(Note: Using gesture navigation on Android instead of the classic navigation button bar is currently recommended to prevent the navigation bar from overlapping the app's bottom status bar.)*
+
 ### 2. Debian / Ubuntu / Linux Mint (APT) — *Tested on `x86_64` on Linux Mint 27 Cinnamon on a 2012 A1279, awaiting ARM testing*
 
 Import the repository's GPG public key, add the APT source, and install NoteCraft:
