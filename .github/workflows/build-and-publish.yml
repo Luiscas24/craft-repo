@@ -728,7 +728,7 @@ jobs:
           rm -f keystore.p12
           cd ..
           
-          # 6. MacPorts Portfile & PortIndex (apuntando master_sites a GitHub Releases)
+                    # 6. MacPorts Portfile & PortIndex (apuntando master_sites a GitHub Releases)
           RMD_X64=$(openssl dgst -rmd160 "staging/$TAR_X64" | awk '{print $2}')
           SHA_X64=$(sha256sum "staging/$TAR_X64" | awk '{print $1}')
           SIZE_X64=$(stat -c%s "staging/$TAR_X64")
@@ -788,7 +788,7 @@ jobs:
               f.write("\n".join(line[10:] if line.startswith("          ") else line for line in portfile.splitlines()))
           '
 
-          # Generar PortIndex en Python (sin modificar el contenedor Docker)
+          # Generar PortIndex en Python
           VERSION="$VERSION" GH_SERVER="$GH_SERVER" python3 -c '
           import os
           v = os.environ["VERSION"]
@@ -804,20 +804,13 @@ jobs:
               f.write(f"notecraft {len(entry) + 1}\n{entry}\n")
           '
 
-          # Empaquetar y firmar ports.tar.gz en gh-pages/macports/ (sin rama Git ni clonado)
+          # Empaquetar ports.tar.gz y firmar con OpenSSL RIPEMD-160 (formato oficial MacPorts)
           tar -czf macports/ports.tar.gz -C macports PortIndex editors
-          printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports.sec
-          signify -S -s /tmp/macports.sec -m macports/ports.tar.gz -x macports/ports.tar.gz.sig
-          python3 -c '
-          import base64
-          lines = [l.strip() for l in open("/tmp/macports.sec") if l.strip() and not l.startswith("untrusted comment:")]
-          raw = base64.b64decode(lines[0])
-          pub_raw = b"Ed" + raw[2:10] + raw[-32:]
-          with open("macports/craft-repo.pub", "w") as f:
-              f.write("untrusted comment: craft-repo macports public key\n")
-              f.write(base64.b64encode(pub_raw).decode() + "\n")
-          '
-          rm -rf /tmp/macports.sec macports/editors macports/PortIndex
+          printf '%s\n' "$MACPORTS_SIGNIFY_SEC" > /tmp/macports_priv.pem
+          openssl rsa -in /tmp/macports_priv.pem -pubout -out macports/craft-repo.pem
+          openssl dgst -provider legacy -provider default -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.rmd160 macports/ports.tar.gz 2>/dev/null || \
+          openssl dgst -ripemd160 -sign /tmp/macports_priv.pem -out macports/ports.tar.gz.rmd160 macports/ports.tar.gz
+          rm -rf /tmp/macports_priv.pem macports/editors macports/PortIndex
 
           # 7. Generar índices estilo Debian FTP enlazando los binarios a GitHub Releases y limpiar binarios pesados de Git
           REL_BASE="$REL_BASE" python3 -c '
