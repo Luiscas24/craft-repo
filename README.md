@@ -33,7 +33,7 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 
 ## Instrucciones de instalación
 
-### 1. Android (F-Droid) — *Plenamente probado*
+### 1. Android (F-Droid) — *Plenamente probado en Lenovo Tab M10 Plus con Android 10.0*
 
 1. Abre el cliente oficial **F-Droid** en tu dispositivo Android.
 2. Ve a **Ajustes** -> **Repositorios** -> **`+`**.
@@ -44,7 +44,7 @@ Repositorio multiplataforma automatizado y firmado criptográficamente para dist
 <img src="https://luiscas24.github.io/craft-repo/fdroid/repo/index.png" width="30%" alt="QR de CraftRepo">
 4. Sincroniza el catálogo, busca <strong>NoteCraft</strong> y pulsa <strong>Instalar</strong>.
 
-### 2. Debian / Ubuntu / Linux Mint (APT) — *Probado en `x86_64, a la espera de pruebas en ARM`*
+### 2. Debian / Ubuntu / Linux Mint (APT) — *Probado en `x86_64` en Linux Mint 27 Cinnamon en un A1279 de 2012, a la espera de pruebas en ARM*
 
 Importa la llave pública GPG del repositorio, añade la fuente APT e instala NoteCraft:
 
@@ -55,7 +55,7 @@ sudo apt update
 sudo apt install notecraft
 ```
 
-### 3. Fedora / RHEL / openSUSE (DNF / YUM) — *En pruebas*
+### 3. Fedora / RHEL / openSUSE (DNF / YUM) — *Probado en `x86_64` en Fedora Cinnamon 45 en un A1279 de 2012, a la espera de pruebas en ARM*
 
 ```bash
 REPO_HOST="luiscas24.github.io"
@@ -72,7 +72,7 @@ sudo printf '%s\n' \
 sudo dnf install -y notecraft
 ```
 
-### 4. macOS (MacPorts) — *En pruebas*
+### 4. macOS (MacPorts) — *Probado en Mac OS Ventura con OCLP en un A1279 de 2012*
 
 1. Importa la llave pública del repositorio y añade la fuente a `/opt/local/etc/macports/sources.conf` (justo antes de la línea `rsync://... [default]`):
 
