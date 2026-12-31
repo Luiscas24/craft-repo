@@ -34,6 +34,8 @@ Repositório multiplataforma automatizado e assinado criptograficamente para dis
 
 ---
 
+> 📋 **Acompanhamento do desenvolvimento:** Você pode acompanhar o progresso técnico em tempo real, as próximas fases de empacotamento e o roteiro para a **Suite Craft** no quadro público **[Gestión CraftRepo](https://github.com/users/Luiscas24/projects/1/views/1)**.
+
 ## Instruções de instalação
 
 ### 1. Android (F-Droid) — *Totalmente testado no Lenovo Tab M10 Plus com Android 10.0*

@@ -34,6 +34,8 @@ Automated, cryptographically signed cross-platform repository for distributing t
 
 ---
 
+> 📋 **Development tracking:** You can follow real-time technical progress, upcoming packaging phases, and the roadmap toward **Suite Craft** on the public **[Gestión CraftRepo](https://github.com/users/Luiscas24/projects/1/views/1)** project board.
+
 ## Installation Instructions
 
 ### 1. Android (F-Droid) — *Fully tested on Lenovo Tab M10 Plus running Android 10.0*
