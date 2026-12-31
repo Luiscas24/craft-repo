@@ -482,50 +482,8 @@ jobs:
           GL_PROJ_ID=$(curl -fsSL "${GL_HOST}${GL_API}/${GL_PROJ}" | jq -r '.id')
           GL_RPM_BASE="${GL_HOST}/api/v4/projects/${GL_PROJ_ID}/packages/generic/notecraft-rpm/${VERSION}"
 
-          # Subir RPMs ya firmados a GitLab Generic Packages (entrega directa 200 OK sin redirecciones 302)
-          for f in rpm/*.rpm; do
-            GITLAB_HOST=gitlab.com glab packages upload "$f" --name notecraft-rpm --version "${VERSION}" --repo Luiscas24/craft-repo
-          done
-
-          # 4. DNF/YUM signed metadata (metadata en GitHub Pages, binarios .rpm en GitLab)
-          createrepo_c --baseurl "${GL_RPM_BASE}" rpm/
-
-          # Extraer un RPM a un directorio temporal para que appstreamcli compose lea usr/share/
-          mkdir -p rpm/compose-root
-          (cd rpm/compose-root && rpm2cpio ../notecraft-${VERSION}-1.x86_64.rpm | cpio -idmu --quiet)
-
-          appstreamcli compose \
-            --origin=craft-repo \
-            --result-root=rpm/appstream-out \
-            --data-dir=rpm/appstream-out/xml \
-            --icons-dir=rpm/appstream-out/icons \
-            rpm/compose-root
-
-          
-          if [ -f rpm/appstream-out/xml/craft-repo.xml.gz ]; then
-            python3 -c '
-          import gzip
-          with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "rt", encoding="utf-8") as f:
-              xml = f.read()
-          if "<pkgname>" not in xml:
-              xml = xml.replace(
-                  "<id>io.github.AlienTechSoftware.notecraft</id>",
-                  "<id>io.github.AlienTechSoftware.notecraft</id>\n    <pkgname>notecraft</pkgname>"
-              )
-          with gzip.open("rpm/appstream-out/xml/craft-repo.xml.gz", "wt", encoding="utf-8") as f:
-              f.write(xml)
-          '
-            modifyrepo_c --mdtype=appstream rpm/appstream-out/xml/craft-repo.xml.gz rpm/repodata/
-          fi
-
-          if [ -d rpm/appstream-out/icons ] && [ -n "$(ls -A rpm/appstream-out/icons)" ]; then
-            tar -czf rpm/appstream-out/craft-repo-icons.tar.gz -C rpm/appstream-out/icons .
-            modifyrepo_c --mdtype=appstream-icons rpm/appstream-out/craft-repo-icons.tar.gz rpm/repodata/
-          fi
-          rm -rf rpm/appstream-out rpm/compose-root
-
-          # Firmar repomd.xml AL FINAL (después de modifyrepo_c)
-          gpg --batch --yes --detach-sign --armor rpm/repodata/repomd.xml
+          # 4. Upload signed RPMs & generate DNF/YUM + AppStream metadata
+          VERSION="$VERSION" GL_RPM_BASE="$GL_RPM_BASE" /tmp/ci-scripts/scripts/repos/publish_dnf.sh
 
           # 5. F-Droid repo index (apuntando mirrors a GitLab Generic Packages)
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
