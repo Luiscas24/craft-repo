@@ -1,2 +1,2 @@
 untrusted comment: verify with macports.pub
-RWQVaXKif3XtlYRBwoLNAeKm4HBjGtQFGwm4+ADo4280/9H8zHawqAeBZfl1dXVibBnL29kkmNejMH71yIoOv+lzlYOdxUrlGwo=
+RWQVaXKif3XtlRBsOwrFRlLmSXLt46qWSs0ejfAgTvze8Q7boIwcBew0boBgL43i4NYXmzPbmMhZqqsgdQeMsBlEmH5poJMwkwM=
