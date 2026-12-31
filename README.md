@@ -68,11 +68,11 @@ REPO_PATH="craft-repo"
 sudo printf '%s\n' \
   '[craft-repo]' \
   'name=CraftRepo' \
-  "baseurl=https://\({REPO_HOST}/\){REPO_PATH}/rpm" \
+  "baseurl=https://${REPO_HOST}/${REPO_PATH}/rpm" \
   'enabled=1' \
   'gpgcheck=1' \
   'repo_gpgcheck=1' \
-  "gpgkey=https://\({REPO_HOST}/\){REPO_PATH}/apt/KEY.gpg" \
+  "gpgkey=https://${REPO_HOST}/${REPO_PATH}/apt/KEY.gpg" \
   | sudo tee /etc/yum.repos.d/craft-repo.repo > /dev/null
 sudo dnf install -y notecraft
 ```
