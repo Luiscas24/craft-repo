@@ -485,68 +485,8 @@ jobs:
           # 4. Upload signed RPMs & generate DNF/YUM + AppStream metadata
           VERSION="$VERSION" GL_RPM_BASE="$GL_RPM_BASE" /tmp/ci-scripts/scripts/repos/publish_dnf.sh
 
-          # 5. F-Droid repo index (apuntando mirrors a GitLab Generic Packages)
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
-          REPO_URL="$REPO_URL" GH_SERVER="$GH_SERVER" GH_REPO="$GH_REPO" python3 -c '
-          import os
-          cfg = f"""repo_url: "{os.environ["REPO_URL"]}/fdroid/repo"
-          repo_name: "CraftRepo F-Droid"
-          repo_description: "Signed Craft apps repository"
-          keystore: keystore.p12
-          repo_keyalias: craftrepo
-          keystorepass: ""
-          keypass: ""
-          """
-          with open("fdroid/config.yml", "w") as f:
-              f.write("\n".join(line.lstrip() for line in cfg.splitlines()))
-          '
-
-          GITLAB_HOST=gitlab.com glab packages upload fdroid/repo/notecraft-android-arm64.apk --name notecraft --version "${VERSION}" --repo Luiscas24/craft-repo
-
-          mkdir -p fdroid/repo/icons
-          curl -fsSL "${RAW_GH_HOST}/${UPSTREAM_REPO}/${BRAND_PATH}/notecraft-512.png" -o fdroid/repo/icons/icon.png
-
-          cd fdroid
-          fdroid update --create-metadata
-          VERSION="$VERSION" GL_PROJ_ID="$GL_PROJ_ID" python3 -c '
-          import os, json, zipfile, subprocess, hashlib
-
-          v = os.environ["VERSION"]
-          proj_id = os.environ["GL_PROJ_ID"]
-          host = "https://gitlab.com"
-          path = f"/api/v4/projects/{proj_id}/packages/generic/notecraft/{v}"
-          release_url = f"{host}{path}"
-
-          # Actualizar index-v1.json dentro de repo/index-v1.jar (mantener address en GitHub Pages y poner GitLab en mirrors)
-          with zipfile.ZipFile("repo/index-v1.jar", "r") as zin:
-              v1 = json.loads(zin.read("index-v1.json").decode("utf-8"))
-          v1["repo"]["mirrors"] = [release_url]
-          with open("repo/index-v1.json", "w") as f:
-              json.dump(v1, f, separators=(",", ":"))
-          with zipfile.ZipFile("repo/index-v1.jar", "w", zipfile.ZIP_DEFLATED) as zout:
-              zout.write("repo/index-v1.json", "index-v1.json")
-
-          # Actualizar repo/index-v2.json y recalcular sha256/size en repo/entry.jar
-          if os.path.exists("repo/index-v2.json"):
-              v2 = json.load(open("repo/index-v2.json"))
-              v2["repo"]["mirrors"] = [{"url": release_url, "isPrimary": True}]
-              raw_v2 = json.dumps(v2, separators=(",", ":")).encode("utf-8")
-              with open("repo/index-v2.json", "wb") as f:
-                  f.write(raw_v2)
-
-              with zipfile.ZipFile("repo/entry.jar", "r") as zin:
-                  entry = json.loads(zin.read("entry.json").decode("utf-8"))
-              entry["index"]["sha256"] = hashlib.sha256(raw_v2).hexdigest()
-              entry["index"]["size"] = len(raw_v2)
-              with zipfile.ZipFile("repo/entry.jar", "w", zipfile.ZIP_DEFLATED) as zout:
-                  zout.writestr("entry.json", json.dumps(entry, separators=(",", ":")))
-
-          for jar in ["repo/index-v1.jar", "repo/entry.jar"]:
-              if os.path.exists(jar):
-                  subprocess.run(["jarsigner", "-keystore", "keystore.p12", "-storetype", "PKCS12", "-storepass", "", "-keypass", "", jar, "craftrepo"], check=True)
-          '
-          rm -f keystore.p12
-          cd ..
+          # 5. Generar índice firmado de F-Droid (mirrors en GitLab Generic Packages)
+          VERSION="$VERSION" GL_PROJ_ID="$GL_PROJ_ID" /tmp/ci-scripts/scripts/repos/publish_fdroid.sh
           
           # 6. MacPorts Portfile, Bundle .app con icono .icns & PortIndex
           VERSION="$VERSION" REL_BASE="$REL_BASE" REPO_URL="$REPO_URL" \
