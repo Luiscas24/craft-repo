@@ -119,3 +119,7 @@ sudo port install notecraft
 ## Licença
 
 Este projeto (scripts de empacotamento, automação CI/CD e configuração de repositórios) é distribuído sob a licença **GNU General Public License v3.0 (GPL-3.0)**. Os aplicativos empacotados mantêm suas respectivas licenças originais (`MIT` / `Apache-2.0`).
+
+## Apoio
+
+Se estas compilações e instaladores forem úteis para você, considere apoiar a manutenção do projeto com uma contribuição livre pelo [GitHub Sponsors](https://github.com/sponsors/Luiscas24).
