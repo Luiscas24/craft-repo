@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=NoteCraft
+Comment=Clean-room OneNote alternative built in Rust
+Comment[es]=Alternativa libre a OneNote desarrollada en Rust
+Comment[pt]=Alternativa de código aberto ao OneNote desenvolvida em Rust
+Exec=/usr/bin/notecraft %U
+Icon=notecraft
+Terminal=false
+Type=Application
+Categories=Office;Utility;
+StartupWMClass=notecraft
