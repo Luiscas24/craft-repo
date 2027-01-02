@@ -125,6 +125,16 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
       CARGO_PROFILE_RELEASE_STRIP: "true"
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: .ci-scripts
+          sparse-checkout: |
+            scripts
+      - name: Move CI scripts outside gh-pages workspace
+        run: |
+          rm -rf /tmp/ci-scripts
+          mv .ci-scripts /tmp/ci-scripts
       - name: Clone upstream NoteCraft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,11 +196,8 @@ jobs:
       - name: Cross-compile for macOS
         working-directory: src
         run: |
-          VERSION=$(grep -m1 '^version =' Cargo.toml | cut -d'"' -f2)
-          cargo zigbuild --release -p notecraft --target ${{ matrix.target }}
-
-          mkdir -p ../out
-          tar -czf ../out/notecraft-${VERSION}-macos-${{ matrix.arch }}.tar.gz -C target/${{ matrix.target }}/release notecraft
+          ARCH="${{ matrix.arch }}" TARGET="${{ matrix.target }}" \
+            /tmp/ci-scripts/scripts/packaging/build_macos_bundle.sh
 
       - uses: actions/upload-artifact@v7
         with:
